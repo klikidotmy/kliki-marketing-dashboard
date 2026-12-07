@@ -783,7 +783,8 @@
   const momPill = (v, inv) => v == null || !Number.isFinite(v) ? '' : `<span class="tp ${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v) >= 999 ? '>999' : Math.abs(v).toFixed(0)}%</span>`;
   // Penerangan seksyen dipapar di bawah seksyen: disimpan, kemudian dikeluarkan sebelum seksyen seterusnya atau di hujung paparan.
   let pendingNote = '';
-  const flushNote = () => { const n = pendingNote; pendingNote = ''; return n ? `<p class="sec-note">${n}</p>` : ''; };
+  // Nota penerangan seksyen tidak dipapar (UI bersih, Dis 2026). Penerangan penuh dalam menu ⓘ.
+  const flushNote = () => { pendingNote = ''; return ''; };
   const secHead = (eb, title, sub = '', cls = 'sm') => { const prev = flushNote(); pendingNote = sub; return prev + `<div class="op-head ${cls}"><div><span class="cf-eyebrow">${eb}</span><h2 class="op-h">${title}</h2></div></div>`; };
 
   async function viewContent(key) {
