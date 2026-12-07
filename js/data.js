@@ -860,6 +860,12 @@
   // sepatutnya = jumlah target outlet × (hari operasi 1..hari ini ÷ hari operasi sebulan), iaitu kedudukan sepatutnya bila tutup kedai hari ini.
   // hariIni = baki target setiap outlet yang BUKA hari ini ÷ baki hari operasinya (termasuk hari ini). HQ tiada target harian, tak dikira.
   function leadToday(ds, y, m, now = new Date()) {
+    const one = c => leadTodayCat(ds, y, m, now, c);
+    const t = one('total'); if (!t) return null;
+    t.cats = {}; for (const c of CATS_TGT) t.cats[c] = one(c);
+    return t;
+  }
+  function leadTodayCat(ds, y, m, now, c) {
     const LC = leadCategories(ds, y, m), plan = LC.plan;
     if (!plan || now.getFullYear() !== y || now.getMonth() + 1 !== m) return null;
     const day = now.getDate(), dim = daysIn(y, m), dow = now.getDay();
@@ -867,19 +873,19 @@
     for (const kind of ['lead', 'walkin']) {
       let expected = 0, need = 0, open = 0;
       for (const x of KEYS.outlet4) {
-        const total = opDays(x, y, m), tgt = plan.outlets[x][kind].total; if (!total) continue;
+        const total = opDays(x, y, m), tgt = plan.outlets[x][kind][c]; if (!total) continue;
         expected += tgt * opDays(x, y, m, 1, day) / total;
         const closed = (CFG.targets.leadPlan.closedWeekdays || {})[x] || [];
         if (closed.includes(dow)) continue;
         open++;
         const v = LC.outlets[x] && LC.outlets[x][kind];
-        const act = v ? CATS_TGT.reduce((a, k) => a + (v[k] || 0), 0) : 0;
+        const act = v ? (c === 'total' ? CATS_TGT.reduce((a, k) => a + (v[k] || 0), 0) : (v[c] || 0)) : 0;
         const left = opDays(x, y, m, Math.max(day, (LC.lastDay || 0) + 1), dim) || 1;
         need += Math.max(0, tgt - act) / left;
       }
-      const k = LC[kind].total, target = k.target;
+      const k = LC[kind][c], target = k.target;
       // skala ikut target company (termasuk beza angka PDF) supaya selari dengan cincin
-      const tOut = KEYS.outlet4.reduce((a, x) => a + plan.outlets[x][kind].total, 0);
+      const tOut = KEYS.outlet4.reduce((a, x) => a + plan.outlets[x][kind][c], 0);
       const sc = tOut && target ? target / tOut : 1;
       expected = Math.round(expected * sc);
       out[kind] = { actual: k.actual, target, expected, diff: k.actual == null ? null : k.actual - expected, need: Math.ceil(need), open, mark: target ? expected / target : null };

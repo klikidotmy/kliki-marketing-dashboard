@@ -700,15 +700,12 @@
         const HR = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][TD.dow];
         const cell = (lab, t, k) => {
           const d = t.diff == null ? '' : t.diff >= 0 ? `<em class="up">lebih ${fullN(t.diff)}</em>` : `<em class="dn">kurang ${fullN(-t.diff)}</em>`;
-          const lv = k.status ? k.status.level : 'na';
-          return `<div class="oc-g ov-g ov-td-i"><span class="oc-gl">${lab} hari ini</span><b>${t.open ? fullN(t.need) : '—'}</b>
-            <small>${t.open ? 'kena dapat hari ni' : 'semua outlet tutup'}</small>${k.daily != null ? `<small>harian biasa ${fmt(Math.round(k.daily))}</small>` : ''}
-            <div class="ov-td-s"><span class="op-dot ${lv}">${lv === 'na' ? '–' : iconOf(k.status)}</span><span><i class="mk-ic" aria-hidden="true"></i>Sepatutnya <b>${fullN(t.expected)}</b></span>${d}</div></div>`;
+          return `<div class="ov-td-i"><span class="oc-gl">${lab} perlu hari ini</span><b>${t.open ? fullN(t.need) : '—'}</b>
+            <div class="ov-td-s"><span><i class="mk-ic" aria-hidden="true"></i>Sepatutnya <b>${fullN(t.expected)}</b></span>${d}</div></div>`;
         };
         return `<div class="ov-td"><div class="ov-td-h">Sasaran hari ini, ${HR} ${TD.day}/${m}</div><div class="ov-td-g">${cell('Lead', TD.lead, L)}${cell('Walk-in', TD.walkin, Wk)}</div></div>`;
       })() : ''}
       ${TD ? '' : `<ul class="oc-foot ov-foot">${heroF('Lead', L)}${heroF('Walk-in', Wk)}</ul>`}
-      <p class="ov-hn">Semua outlet & platform digabung. Lead & walk-in ikut target = Phone + Repair + CC${live ? ', status ikut kadar hari. Garis putih pada cincin = kedudukan sepatutnya hari ini' : ''}</p>
     </section>`;
 
     // ---- 2. Lead & walk-in ikut kategori ----
@@ -717,18 +714,18 @@
     else {
       const CI = { phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>', repair: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>', cc: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', others: '<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>' };
       const CG = { phone: ['#2B8BF2', '#023E8A'], repair: ['#0EA5A4', '#0B4F6C'], cc: ['#7B5CF5', '#35188F'], others: ['#64748B', '#334155'] };
-      const gauge = (lab, k, plain) => {
+      const gauge = (lab, k, plain, mk) => {
         // plain: nombor sahaja, tanpa cincin (untuk Others yang tiada target)
         if (plain) return `<div class="oc-g oc-g-plain"><span class="oc-gl">${lab}</span><b>${fullN(k.actual)}</b><small>tiada target</small></div>`;
         const p = pctN(k.actual, k.target);
-        return `<div class="oc-g"><div class="op-ringw oc-ring">${ringS(k.target ? (k.actual || 0) / k.target : 0, ((k.status && k.status.level) || 'na') + ' on-dark', 76)}<span class="ct-pc">${p == null ? '—' : p + '%'}</span></div>
+        return `<div class="oc-g"><div class="op-ringw oc-ring">${ringS(k.target ? (k.actual || 0) / k.target : 0, ((k.status && k.status.level) || 'na') + ' on-dark', 76, mk)}<span class="ct-pc">${p == null ? '—' : p + '%'}</span></div>
           <span class="oc-gl">${lab}</span><b>${fullN(k.actual)}</b><small>${k.target == null ? 'tiada target' : `/ ${fullN(k.target)}`}</small></div>`;
       };
       const foot = (lab, k) => `<li><span class="op-dot ${k.status.level}">${k.status.level === 'na' ? '–' : iconOf(k.status)}</span><span class="oc-fl">${lab}</span><span class="oc-fd">${k.target == null ? 'tiada target' : `harian ${fmt(Math.round(k.daily))}${k.need != null ? `, perlu <b>${fmt(Math.ceil(k.need))}</b>` : ''}`}</span>${momPill(k.mom) || '<span class="tp na">—</span>'}</li>`;
       const pdgRep = LC.outlets.PDG && LC.outlets.PDG.lead.repair;
       h += `<div class="ov-cats">${CAT_KEYS.map(k2 => `<div class="oc-card">
         <div class="oc-top" style="--g1:${CG[k2][0]};--g2:${CG[k2][1]}"><div class="oc-h"><span class="oc-ic"><svg viewBox="0 0 24 24">${CI[k2]}</svg></span><b>${CAT_NAME[k2]}</b></div>
-          <div class="oc-gs">${gauge('Lead', LC.lead[k2], k2 === 'others')}${gauge('Walk-in', LC.walkin[k2], k2 === 'others')}</div></div>
+          <div class="oc-gs">${gauge('Lead', LC.lead[k2], k2 === 'others', TD && TD.cats[k2] ? TD.cats[k2].lead.mark : null)}${gauge('Walk-in', LC.walkin[k2], k2 === 'others', TD && TD.cats[k2] ? TD.cats[k2].walkin.mark : null)}</div></div>
         <ul class="oc-foot">${foot('Lead', LC.lead[k2])}${foot('Walk-in', LC.walkin[k2])}</ul>
         ${k2 === 'repair' && pdgRep ? `<div class="oc-n">Termasuk ${fmt(pdgRep)} lead repair Pendang (tiada servis).</div>` : k2 === 'cc' ? '<div class="oc-n">CC = Trade-in + Buyback.</div>' : k2 === 'others' ? `<div class="oc-n">${OTHERS_NOTE}</div>` : ''}</div>`).join('')}</div>`;
     }
