@@ -700,7 +700,7 @@
         const HR = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][TD.dow];
         const cell = (lab, t, k) => {
           const d = t.diff == null ? '' : t.diff >= 0 ? `<em class="up">lebih ${fullN(t.diff)}</em>` : `<em class="dn">kurang ${fullN(-t.diff)}</em>`;
-          return `<div class="ov-td-i"><span class="oc-gl">${lab} perlu hari ini</span><b>${t.open ? fullN(t.need) : '—'}</b>
+          return `<div class="oc-g ov-g ov-td-i"><span class="oc-gl">${lab} perlu hari ini</span><b>${t.open ? fullN(t.need) : '—'}</b>
             <div class="ov-td-s"><span><i class="mk-ic" aria-hidden="true"></i>Sepatutnya <b>${fullN(t.expected)}</b></span>${d}</div></div>`;
         };
         return `<div class="ov-td"><div class="ov-td-h">Sasaran hari ini, ${HR} ${TD.day}/${m}</div><div class="ov-td-g">${cell('Lead', TD.lead, L)}${cell('Walk-in', TD.walkin, Wk)}</div></div>`;
