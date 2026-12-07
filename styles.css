@@ -252,7 +252,7 @@ main.v-funnel, main.v-ringkasan, main.v-content, main.v-outlet, main.v-trend { m
   body { padding-bottom: calc(72px + var(--safe-b)); }
   .side { inset: auto 0 0 0; width: auto; height: auto; padding: 0; background: var(--surface); border-top: 1px solid var(--line); }
   .side-brand, .side-foot { display: none; }
-  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); padding: var(--space-xs) var(--space-2xs) calc(var(--space-xs) + var(--safe-b)); gap: 0; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: var(--space-xs) var(--space-2xs) calc(var(--space-xs) + var(--safe-b)); gap: 0; }
   .nav-h { display: none; }
   .tabs button { flex-direction: column; justify-content: center; gap: var(--space-2xs); padding: var(--space-xs) 0; min-height: 52px; font-size: 10.5px; font-weight: 600; color: var(--muted); border-radius: var(--radius-sm); text-align: center; }
   .tabs button:hover { background: none; color: var(--text-2); }

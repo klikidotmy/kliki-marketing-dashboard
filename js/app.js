@@ -4,10 +4,11 @@
   const $ = s => document.querySelector(s);
   const MON = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
   const CACHE_KEY = 'kliki-mkt-v1';
-  const TABS = ['overview', 'content', 'analisis', 'funnel', 'outlet', 'trend'];
-  const TITLES = { overview: 'Overview: Level Company', content: 'Content Performance', analisis: 'Marketing Analysis', funnel: 'Aliran Pelanggan', outlet: 'Prestasi Outlet', trend: 'Trend Bulanan' };
+  const TABS = ['overview', 'content', 'outlet', 'trend'];
+  const OLD_TAB = { analisis: 'overview', funnel: 'content' }; // tab lama digabung (Dis 2026)
+  const TITLES = { overview: 'Overview: Level Company', content: 'Content Performance', outlet: 'Prestasi Outlet', trend: 'Trend Bulanan' };
 
-  const savedTab = localGet('kliki-mkt-tab');
+  const savedTab = OLD_TAB[localGet('kliki-mkt-tab')] || localGet('kliki-mkt-tab');
   const state = { ds: null, month: null, picked: false, tab: TABS.includes(savedTab) ? savedTab : 'overview', loading: false };
 
   // ---------- helpers ----------
@@ -195,12 +196,12 @@
   };
 
   // ---------- views ----------
-  function viewFunnel(key) {
+  function viewFunnel(key, embed = false) {
     const [y, m] = parseKey(key);
     const f = KD.funnel(state.ds, y, m);
     const live = isCurrent(key);
     const ib = insightBlock(y, m);
-    if (!f.stages.some(s => s.value > 0)) return ib + `<div class="card empty">Belum ada data aliran pelanggan untuk ${monLabel(key)}.</div>`;
+    if (!f.stages.some(s => s.value > 0)) return (embed ? '' : ib) + `<div class="card empty">Belum ada data aliran pelanggan untuk ${monLabel(key)}.</div>`;
     // "Dari content ke kedai": corong bersambung. Lebar segmen tetap mengecil (visual), bukan ikut skala.
     const W = [100, 80, 64, 52, 42, 34, 28];
     const COL = ['#5B8CFF', '#4479FB', '#046AD8', '#2350D6', '#1A3DAA', '#132E85'];
@@ -252,6 +253,7 @@
     }
     h += `</div>`;
     const act = f.weakest && ACT[f.weakest.id] ? `<div class="card action"><b>Cadangan fokus</b><p>${ACT[f.weakest.id]}</p></div>` : '';
+    if (embed) return `<div class="fl-main">${h}</div>${act}`;
     // Mobile: sorotan di atas (seperti asal). Desktop: dua lajur.
     return `<div class="fl-grid"><div class="fl-side">${ib ? `<h2 class="fl-h">Sorotan bulan ini</h2>${ib}` : ''}${act}</div><div class="fl-main">${h}</div></div>`;
   }
@@ -322,6 +324,9 @@
         <div class="op-ringw">${ring(cd.ratio, i === 0 ? cd.lvl + ' on-dark' : cd.lvl)}<span class="op-sc"><b>${cd.hit}</b>/${cd.total}</span></div>
         <div class="op-tn"><b>${esc(CFG.outletNames[cd.x])}</b><span>${cd.miss.length ? `${cd.miss.length} KPI merah` : 'Tiada KPI merah'}</span></div>
       </a>`).join('')}</div>`;
+
+    // ---- 1b. Lead & walk-in ikut outlet, day to date (dulu di Overview) ----
+    h += outletPaceSection(key);
 
     // ---- 2. Kad outlet ----
     const GROUPS = [
@@ -730,69 +735,8 @@
         ${k2 === 'repair' && pdgRep ? `<div class="oc-n">Termasuk ${fmt(pdgRep)} lead repair Pendang (tiada servis).</div>` : k2 === 'cc' ? '<div class="oc-n">CC = Trade-in + Buyback.</div>' : k2 === 'others' ? `<div class="oc-n">${OTHERS_NOTE}</div>` : ''}</div>`).join('')}</div>`;
     }
 
-    // ---- 2b. Lead & walk-in ikut outlet: actual vs sepatutnya setakat hari ini (surplus / deficit) ----
-    h += outletPaceSection(key);
-
-    // ---- 3. Content output ----
-    h += secHead('Level Company, dari REPORT CONTENT DATA', 'Content output');
-    if (!c) h += `<div class="card empty">${res.error ? `Tak dapat baca tab per-post: ${esc(res.error)}` : `Belum ada post direkod untuk ${monLabel(key)}.`}</div>`;
-    else {
-      const LB = { totalContent: ['Total post', `Purata ${fmt(c.avg)} view/post`], pov: ['POV Customer', 'Content dari sudut pelanggan'], strategic: ['Strategic', c.noType ? `${c.noType} post tiada TYPE` : 'Educational, Trend, Review, Promo'] };
-      const top = c.top[0];
-      h += `<div class="co-panel"><div class="co-items">${['totalContent', 'pov', 'strategic'].map(id => {
-        const k = S(id);
-        if (!k) return `<div class="co-i"><span class="co-l">${LB[id][0]}</span><b class="co-v">—</b><small>Lajur TYPE tiada</small></div>`;
-        const p = pctN(k.actual, k.target);
-        return `<div class="co-i"><div class="op-ringw co-ring">${ringS((k.actual || 0) / k.target, k.status.level, 92)}<span class="ct-pc">${p == null ? '—' : p + '%'}</span></div>
-          <div class="co-t"><span class="co-l">${LB[id][0]} ${momPill(k.mom)}</span><b class="co-v">${fullN(k.actual)}<small>/ ${fullN(k.target)}</small></b><small>${LB[id][1]}</small></div></div>`;
-      }).join('')}</div>
-      ${top ? `<div class="co-best"><span class="co-bl">★ Post terbaik</span><b>${esc(top.kategori)}${top.sub ? ', ' + esc(top.sub) : ''}</b><span>${[top.type, CFG.outletNames[top.outlet] || top.outlet, top.date ? `${top.date.d}/${top.date.m}` : ''].filter(Boolean).map(esc).join(', ')}</span><em>${fullN(top.views)} views</em></div>` : ''}</div>`;
-      if (res.warning) h += `<div class="warn-box">⚠ ${esc(res.warning)}</div>`;
-    }
-
-    // ---- 4. Audience & hasil ----
-    const PCL = { tiktok: '#046AD8', instagram: '#7B5CF5', facebook: '#1FB6C9', youtube: '#E0262B', threads: '#5B6472', telegram: '#229ED9' };
-    const months = [];
-    { let yy = y, mm = m; for (let i = 0; i < 6; i++) { months.unshift([yy, mm]); [yy, mm] = KD.prevYM(yy, mm); } }
-    const hist = months.map(([yy, mm]) => { const cp = KD.company(state.ds, yy, mm), mcx = KD.monthCore(state.ds, yy, mm); return { views: cp.views, engagement: cp.engagement, newFollowers: cp.newFollowers, wa: mcx.v.wa }; });
-    const split = k => { const t = co.plats.reduce((a, p) => a + (p[k] || 0), 0); return t ? `<div class="ov-split">${co.plats.filter(p => p[k]).map(p => `<i style="flex:${p[k]};background:${PCL[p.id]}" data-tip="${esc(`${p.name}: ${fmt(p[k])} (${Math.round(100 * p[k] / t)}%)`)}"></i>`).join('')}</div>` : ''; };
-    const prow = (id, val, note = '') => `<li${P(id).extra && !CFG.extraInTotal ? ' class="ov-ex"' : ''}><span class="ov-pd" style="background:${PCL[id]}"></span><span class="ov-pn">${P(id).name}</span><span class="ov-pv">${val}</span>${note ? `<small>${note}</small>` : ''}</li>`;
-    // Threads & Telegram: baris tambahan di bawah, tidak masuk jumlah (CFG.extraInTotal)
-    const exRows = k => co.extra.filter(p => p.days).map(p => prow(p.id, fmt(p[k]), 'tak masuk jumlah')).join('');
-    const AIC = {
-      views: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-      eng: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-      fol: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18 8v6M15 11h6"/>',
-      wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1 1.8.8"/>',
-    };
-    const AG = { views: ['#5B8CFF', '#1A3DAA'], eng: ['#F472B6', '#9D3BE0'], fol: ['#2DD4BF', '#0E7490'], wa: ['#34D399', '#047857'] };
-    const aCard = (ic, title, val, mom, body, foot, hk) => `<div class="card ov-a" style="--a1:${AG[ic][0]};--a2:${AG[ic][1]}"><div class="ov-ah"><span class="ov-aic"><svg viewBox="0 0 24 24">${AIC[ic]}</svg></span><span class="ov-at">${title}</span>${mom}</div>
-      <b class="ov-av">${val}</b>${body}${foot ? `<div class="ov-af">${foot}</div>` : ''}<div class="ov-sp">${spark(hist.map(r => r[hk]))}<span>${MON[months[0][1] - 1]} – ${MON[m - 1]}</span></div></div>`;
-    const tt = P('tiktok');
-    const waAll = [mc.v.wa, mc.v.waOnline, mc.v.waBuyback].some(v => v != null) ? (mc.v.wa || 0) + (mc.v.waOnline || 0) + (mc.v.waBuyback || 0) : null;
-    const yt = P('youtube');
-    h += secHead('Level Company, TikTok, Instagram, Facebook, YouTube', 'Audience & hasil', `▲▼ vs ${prevLbl}, dinormalkan ikut hari data, garis = 6 bulan terakhir`);
-    h += `<div class="ov-aud">`;
-    h += aCard('views', 'Total views', fmt(co.views), momPill(cc.ch('views')), split('views') + `<ul class="ov-pl">${co.plats.map(p => prow(p.id, fmt(p.views), p.id === 'tiktok' && p.views != null ? `${pctN(p.views, T.tiktokViews)}% target 4M` : '')).join('')}${exRows('views')}</ul>`, '', 'views');
-    h += aCard('eng', 'Total engagement', fmt(co.engagement), momPill(cc.ch('engagement')), split('engagement') + `<ul class="ov-pl">${co.plats.map(p => prow(p.id, fmt(p.engagement), p.id === 'tiktok' && tt.engagement != null ? `${pctN(tt.engagement, T.likes + T.comments + T.shares)}% target` : '')).join('')}${exRows('engagement')}</ul>`, '', 'engagement');
-    h += aCard('fol', 'Follower baru', fmt(co.newFollowers), momPill(cc.ch('newFollowers')), split('newFollowers') + `<ul class="ov-pl">${co.plats.map(p => prow(p.id, fmt(p.newFollowers))).join('')}${exRows('newFollowers')}</ul>`,
-      `TikTok net <b class="${(tt.netFollowers || 0) < T.netFollowersFloor ? 'neg' : ''}">${tt.netFollowers == null ? '—' : (tt.netFollowers > 0 ? '+' : '') + fmt(tt.netFollowers)}</b>, had ${fmt(T.netFollowersFloor)}${yt && yt.netFollowers != null ? `, YT net <b class="${yt.netFollowers < 0 ? 'neg' : ''}">${(yt.netFollowers > 0 ? '+' : '') + fmt(yt.netFollowers)}</b>` : ''}`, 'newFollowers');
-    h += aCard('wa', 'Klik WhatsApp', fmt(waAll), K.wa.actual == null ? '' : momPill(K.wa.mom),
-      `<ul class="ov-wl"><li><span>4 outlet</span><b>${fmt(K.wa.actual)}</b><small>${K.wa.actual == null ? 'belum diisi' : pctN(K.wa.actual, K.wa.target) + '% target'}</small></li><li><span>Online Postage, HQ</span><b>${fmt(mc.v.waOnline)}</b></li><li><span>Buyback, HQ</span><b>${fmt(mc.v.waBuyback)}</b></li><li><span>Lead / klik outlet</span><b>${K.wa.actual && mc.v.leadsOutlet != null ? (mc.v.leadsOutlet / K.wa.actual).toFixed(1) : '—'}</b></li></ul>`, '', 'wa');
-    h += `</div>`;
-
-    // ---- 5. KPI paling jauh + highlights ----
-    const ins = KD.insights(state.ds, y, m);
-    const hl = ins.map(i => ({ ...i }));
-    if (c && c.top[0]) { const p = c.top[0]; hl.push({ kind: 'good', title: 'Post terbaik bulan ini', chip: fmt(p.views), text: `${p.kategori}${p.sub ? ', ' + p.sub : ''}${p.type ? ', ' + p.type : ''}${p.date ? `, ${p.date.d}/${p.date.m}` : ''}.` }); }
-    h += secHead('Level Company, ringkasan', 'Status & highlights');
-    h += `<div class="pair tpair">
-      <div class="card tcard"><div class="tc-h"><div><span class="cf-eyebrow">${n} KPI bertarget</span><h3>Paling jauh dari target</h3></div><button class="link-btn" data-goto="analisis">Analisis penuh →</button></div>
-        ${nM ? `<ul class="ct-mix">${sc.miss.slice(0, 5).map(k => { const p = Math.round(k.status.pct ?? 0); return `<li class="op-k"><div class="op-kt"><span class="op-dot bad">✕</span><span class="op-kl">${esc(k.label)}</span><span class="op-kv"><b>${p}%</b></span></div><div class="op-bar"><i class="bad" style="width:${Math.min(100, p)}%"></i></div></li>`; }).join('')}</ul>` : '<div class="ct-emp">Semua KPI capai target. 🎉</div>'}</div>
-      <div class="card tcard"><div class="tc-h"><div><span class="cf-eyebrow">Dari data sebenar</span><h3>Key highlights</h3></div></div>
-        ${hl.length ? `<ul class="ov-hl">${hl.map(i => `<li class="${i.kind}"><span class="ov-hi">${i.kind === 'good' ? '✓' : '!'}</span><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div>${i.chip ? `<span class="ov-chip ${i.kind}">${esc(i.chip)}</span>` : ''}</li>`).join('')}</ul>` : '<div class="ct-emp">Belum cukup data untuk highlight.</div>'}</div>
-    </div>`;
-    h += `<div class="chart-cap">Butiran setiap outlet di tab Outlet. Views per-post (tab bulanan) tak dicampur dengan views akaun (tab platform) untuk elak double count.</div>`;
+    // ---- 3. Status KPI (dulu tab Analisis) ----
+    h += await viewAnalysis(key, true);
     return h;
   }
 
@@ -917,7 +861,8 @@
       ${tChart(series, [{ k: 'tt_views', n: 'TikTok', c1: '#6E9BFF', c2: '#046AD8' }, { k: 'ig_views', n: 'IG', c1: '#9C84FF', c2: '#6A47EE' }, { k: 'fb_views', n: 'FB', c1: '#4FD3E0', c2: '#15A2B8' }, { k: 'yt_views', n: 'YT', c1: '#FF6B6B', c2: '#E0262B' }, ...(CFG.extraInTotal ? [{ k: 'th_views', n: 'Threads', c1: '#8A93A1', c2: '#3B424D' }, { k: 'tg_views', n: 'Telegram', c1: '#6CC6F2', c2: '#1B7DB5' }] : [])], { w: Math.min(chartW(), 1100), hl: true, aria: 'Views bulanan ikut platform' })}
       <div class="chart-cap">Bar pudar = data harian bulan itu belum lengkap.</div></div>`;
 
-    if (!c) return h;
+    const flow = flushNote() + viewFunnel(key, true);
+    if (!c) return h + flow;
 
     // ---- 4. Top content ----
     const topV = c.top.length ? c.top[0].views || 1 : 1;
@@ -956,6 +901,7 @@
       return `<li class="op-k"><div class="op-kt"><span class="op-dot ${st.level}">${iconOf(st)}</span><span class="op-kl">${esc(k2)}<small class="ct-pp">${b2.posts} post</small></span><span class="op-kv"><b>${fmt(b2.views)}</b><small>/ ${fmt(b2.target)}</small></span></div><div class="op-bar"><i class="${st.level}" style="width:${pct.toFixed(1)}%"></i></div></li>`;
     }).join('')}</ul></div>`;
     h += `</div><div class="chart-cap">Tier: Diamond ≥ 1M, Gold ≥ 300K, Silver ≥ 100K, Bronze bawah 100K. ${live ? 'Bulan semasa: status dinilai ikut kadar hari.' : ''}</div>`;
+    h += flow;
     return h;
   }
 
@@ -963,13 +909,13 @@
   // MARKETING ANALYSIS
   // =========================================================
   const NA_WHY = { 'Linktree & WhatsApp': 'LINKTREE belum diisi untuk bulan ini (dikemas kini sebulan sekali)', 'Leads & Walk-in': 'Tab Leads / Walk-in belum ada data bulan ini', TikTok: 'Tiada data tab Tiktok bulan ini', Content: 'Tab per-post tiada data' };
-  async function viewAnalysis(key) {
+  async function viewAnalysis(key, embed = false) {
     const [y, m] = parseKey(key);
     const { c, pc, cPace, live } = await monthContent(key);
     const [py, pm] = KD.prevYM(y, m), prevLbl = monShort(py, pm);
     const sc = KD.scorecard(state.ds, y, m, c, pc, cPace);
     const n = sc.list.length, nH = sc.hit.length, nM = sc.miss.length, nN = sc.na.length;
-    let h = secHead(`Level Company, ${monLabel(key)}`, 'Marketing analysis', `Semua KPI bertarget berbanding target rasmi dan ${monLabel(KD.ym(py, pm))}${live ? ', bulan semasa dinilai ikut kadar hari' : ''}.`, '');
+    let h = secHead(embed ? 'Level Company, semua KPI' : `Level Company, ${monLabel(key)}`, embed ? 'Status KPI' : 'Marketing analysis', `Semua KPI bertarget berbanding target rasmi dan ${monLabel(KD.ym(py, pm))}${live ? ', bulan semasa dinilai ikut kadar hari' : ''}.`, embed ? 'sm' : '');
 
     // ---- 1. Skor ----
     const tileA = (cls, num, lab, sub) => `<div class="an-t ${cls}"><b>${num}</b><span>${lab}</span><small>${sub}</small></div>`;
@@ -1031,7 +977,7 @@
     }
     if (!c) h += `<div class="warn-box">⚠ KPI content tidak dinilai kerana tab per-post ${monLabel(key)} tiada data.</div>`;
     if (c && live) h += `<div class="chart-cap">Views content per-post bulan semasa masih bertambah (video baru belum cukup umur), jadi perbandingan views per-post dengan bulan lepas belum muktamad.</div>`;
-    h += `<div class="chart-cap">Status: ✓ capai/on track, ! 80–99%, ↗ bawah target tapi naik vs bulan lepas, ✕ bawah target & tak naik. Butiran aliran pelanggan di tab Funnel.</div>`;
+    h += `<div class="chart-cap">Status: ✓ capai/on track, ! 80–99%, ↗ bawah target tapi naik vs bulan lepas, ✕ bawah target & tak naik. Butiran aliran pelanggan di tab Content.</div>`;
     return h;
   }
 
@@ -1064,15 +1010,13 @@
     let html;
     pendingNote = '';
     try {
-      if (['overview', 'content', 'analisis', 'outlet'].includes(state.tab) && !state.ds.posts[key]) {
+      if (['overview', 'content', 'outlet'].includes(state.tab) && !state.ds.posts[key]) {
         view.innerHTML = `<div class="loading"><div class="spinner"></div><p>Memuatkan post ${monLabel(key)}…</p></div>`;
       }
       if (state.tab === 'overview') html = await viewOverview(key);
       else if (state.tab === 'content') html = await viewContent(key);
-      else if (state.tab === 'analisis') html = await viewAnalysis(key);
       else if (state.tab === 'outlet') html = await viewOutlet(key);
-      else if (state.tab === 'trend') html = viewTrend(key);
-      else html = viewFunnel(key);
+      else html = viewTrend(key);
     } catch (e) {
       console.error(e);
       html = `<div class="card empty">Ralat paparan: ${esc(e.message)}</div>`;
@@ -1123,7 +1067,7 @@
   // jalur outlet: buka butiran & skrol
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-goto]');
-    if (g) { state.tab = g.dataset.goto; localSet('kliki-mkt-tab', state.tab); render(); scrollTo(0, 0); return; }
+    if (g) { state.tab = OLD_TAB[g.dataset.goto] || g.dataset.goto; localSet('kliki-mkt-tab', state.tab); render(); scrollTo(0, 0); return; }
     // Tekan kad outlet (ranking): buka KPI outlet tu di bawah dan skrol ke situ.
     const t = e.target.closest('.otile, .op-tile'); if (!t) return;
     e.preventDefault();
