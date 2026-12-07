@@ -695,10 +695,6 @@
       <div class="ov-hg">
         ${heroG('Lead ikut target', L, TD && TD.lead)}
         ${heroG('Walk-in ikut target', Wk, TD && TD.walkin)}
-        <div class="ov-mt"><span class="oc-gl">View content</span><b>${fmt(co.views)}</b><small>${CFG.extraInTotal ? 'Semua 6 platform' : 'TikTok + IG + FB + YT'}</small><div class="ov-mf">${momPill(cc.ch('views')) || ''}<em>TT ${fmt(P('tiktok').views)}/${fmt(T.tiktokViews)}</em></div></div>
-        <div class="ov-mt"><span class="oc-gl">Status KPI</span><b>${nH}<small class="ov-of">/${n}</small></b><small>${live ? 'on track' : 'capai target'}</small>
-          <div class="ov-seg">${nH ? `<i class="good" style="flex:${nH}"></i>` : ''}${nM ? `<i class="bad" style="flex:${nM}"></i>` : ''}${nN ? `<i class="na" style="flex:${nN}"></i>` : ''}</div>
-          <div class="ov-segl"><span><i class="good"></i>${nH}</span><span><i class="bad"></i>${nM}</span>${nN ? `<span><i class="na"></i>${nN}</span>` : ''}</div></div>
       </div>
       ${TD ? (() => {
         const HR = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][TD.dow];

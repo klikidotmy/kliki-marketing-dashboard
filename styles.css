@@ -1447,3 +1447,6 @@ dialog::backdrop { background: var(--night-a50); }
 .ov-td-s em.up { background: var(--mint2-a20); color: var(--hex-6ff0b4); } .ov-td-s em.dn { background: var(--rose-a20); color: var(--hex-ff9da1); }
 .mk-ic { display: inline-block; width: 2.5px; height: 11px; border-radius: 2px; background: var(--white); margin-right: 6px; vertical-align: -1px; }
 @media (max-width: 560px) { .ov-td-i { padding: var(--space-xs) var(--space-sm); } .ov-td-i > b { font-size: 22px; } }
+
+/* Hero Overview: tinggal 2 cincin (lead & walk-in) */
+.ov-hg { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
