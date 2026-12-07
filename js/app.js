@@ -698,15 +698,16 @@
       </div>
       ${TD ? (() => {
         const HR = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][TD.dow];
-        const cell = (lab, t) => {
+        const cell = (lab, t, k) => {
           const d = t.diff == null ? '' : t.diff >= 0 ? `<em class="up">lebih ${fullN(t.diff)}</em>` : `<em class="dn">kurang ${fullN(-t.diff)}</em>`;
-          return `<div class="ov-td-i"><span class="oc-gl">${lab} hari ini</span><b>${t.open ? fullN(t.need) : '—'}</b>
-            <small>${t.open ? 'kena dapat hari ni' : 'semua outlet tutup'}</small>
-            <div class="ov-td-s"><span><i class="mk-ic" aria-hidden="true"></i>Sepatutnya <b>${fullN(t.expected)}</b> setakat hari ni</span>${d}</div></div>`;
+          const lv = k.status ? k.status.level : 'na';
+          return `<div class="oc-g ov-g ov-td-i"><span class="oc-gl">${lab} hari ini</span><b>${t.open ? fullN(t.need) : '—'}</b>
+            <small>${t.open ? 'kena dapat hari ni' : 'semua outlet tutup'}</small>${k.daily != null ? `<small>harian biasa ${fmt(Math.round(k.daily))}</small>` : ''}
+            <div class="ov-td-s"><span class="op-dot ${lv}">${lv === 'na' ? '–' : iconOf(k.status)}</span><span><i class="mk-ic" aria-hidden="true"></i>Sepatutnya <b>${fullN(t.expected)}</b></span>${d}</div></div>`;
         };
-        return `<div class="ov-td"><div class="ov-td-h">Sasaran hari ini, ${HR} ${TD.day}/${m}</div><div class="ov-td-g">${cell('Lead', TD.lead)}${cell('Walk-in', TD.walkin)}</div></div>`;
+        return `<div class="ov-td"><div class="ov-td-h">Sasaran hari ini, ${HR} ${TD.day}/${m}</div><div class="ov-td-g">${cell('Lead', TD.lead, L)}${cell('Walk-in', TD.walkin, Wk)}</div></div>`;
       })() : ''}
-      <ul class="oc-foot ov-foot">${heroF('Lead', L)}${heroF('Walk-in', Wk)}</ul>
+      ${TD ? '' : `<ul class="oc-foot ov-foot">${heroF('Lead', L)}${heroF('Walk-in', Wk)}</ul>`}
       <p class="ov-hn">Semua outlet & platform digabung. Lead & walk-in ikut target = Phone + Repair + CC${live ? ', status ikut kadar hari. Garis putih pada cincin = kedudukan sepatutnya hari ini' : ''}</p>
     </section>`;
 
