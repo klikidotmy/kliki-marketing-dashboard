@@ -673,9 +673,10 @@
     const n = sc.list.length, nH = sc.hit.length, nM = sc.miss.length, nN = sc.na.length;
 
     // ---- 1. Hero (compact: 2 gauge + 2 tile mini + baris kadar harian) ----
-    const heroG = (lab, k) => {
+    const TD = LC.available && live ? KD.leadToday(state.ds, y, m) : null;
+    const heroG = (lab, k, td) => {
       const p = pctN(k.actual, k.target);
-      return `<div class="oc-g ov-g"><div class="op-ringw oc-ring">${ringS(k.target ? (k.actual || 0) / k.target : 0, ((k.status && k.status.level) || 'na') + ' on-dark', 76)}<span class="ct-pc">${p == null ? '—' : p + '%'}</span></div>
+      return `<div class="oc-g ov-g"><div class="op-ringw oc-ring">${ringS(k.target ? (k.actual || 0) / k.target : 0, ((k.status && k.status.level) || 'na') + ' on-dark', 76, td ? td.mark : null)}<span class="ct-pc">${p == null ? '—' : p + '%'}</span></div>
         <span class="oc-gl">${lab}</span><b>${fullN(k.actual)}</b><small>${k.target == null ? 'tiada target' : `/ ${fullN(k.target)}`}</small></div>`;
     };
     const heroF = (lab, k) => {
@@ -692,15 +693,25 @@
         <span class="ov-badge"><span class="live-dot" aria-hidden="true"></span>${live ? `Hari ${today}/${dim}` : 'Bulan lengkap'}</span></div>
       ${allStrip}
       <div class="ov-hg">
-        ${heroG('Lead ikut target', L)}
-        ${heroG('Walk-in ikut target', Wk)}
+        ${heroG('Lead ikut target', L, TD && TD.lead)}
+        ${heroG('Walk-in ikut target', Wk, TD && TD.walkin)}
         <div class="ov-mt"><span class="oc-gl">View content</span><b>${fmt(co.views)}</b><small>${CFG.extraInTotal ? 'Semua 6 platform' : 'TikTok + IG + FB + YT'}</small><div class="ov-mf">${momPill(cc.ch('views')) || ''}<em>TT ${fmt(P('tiktok').views)}/${fmt(T.tiktokViews)}</em></div></div>
         <div class="ov-mt"><span class="oc-gl">Status KPI</span><b>${nH}<small class="ov-of">/${n}</small></b><small>${live ? 'on track' : 'capai target'}</small>
           <div class="ov-seg">${nH ? `<i class="good" style="flex:${nH}"></i>` : ''}${nM ? `<i class="bad" style="flex:${nM}"></i>` : ''}${nN ? `<i class="na" style="flex:${nN}"></i>` : ''}</div>
           <div class="ov-segl"><span><i class="good"></i>${nH}</span><span><i class="bad"></i>${nM}</span>${nN ? `<span><i class="na"></i>${nN}</span>` : ''}</div></div>
       </div>
+      ${TD ? (() => {
+        const HR = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][TD.dow];
+        const cell = (lab, t) => {
+          const d = t.diff == null ? '' : t.diff >= 0 ? `<em class="up">lebih ${fullN(t.diff)}</em>` : `<em class="dn">kurang ${fullN(-t.diff)}</em>`;
+          return `<div class="ov-td-i"><span class="oc-gl">${lab} hari ini</span><b>${t.open ? fullN(t.need) : '—'}</b>
+            <small>${t.open ? 'kena dapat hari ni' : 'semua outlet tutup'}</small>
+            <div class="ov-td-s"><span><i class="mk-ic" aria-hidden="true"></i>Sepatutnya <b>${fullN(t.expected)}</b> setakat hari ni</span>${d}</div></div>`;
+        };
+        return `<div class="ov-td"><div class="ov-td-h">Sasaran hari ini, ${HR} ${TD.day}/${m}</div><div class="ov-td-g">${cell('Lead', TD.lead)}${cell('Walk-in', TD.walkin)}</div></div>`;
+      })() : ''}
       <ul class="oc-foot ov-foot">${heroF('Lead', L)}${heroF('Walk-in', Wk)}</ul>
-      <p class="ov-hn">Semua outlet & platform digabung. Lead & walk-in ikut target = Phone + Repair + CC${live ? ', status ikut kadar hari' : ''}</p>
+      <p class="ov-hn">Semua outlet & platform digabung. Lead & walk-in ikut target = Phone + Repair + CC${live ? ', status ikut kadar hari. Garis putih pada cincin = kedudukan sepatutnya hari ini' : ''}</p>
     </section>`;
 
     // ---- 2. Lead & walk-in ikut kategori ----
@@ -820,9 +831,16 @@
     return s + '</svg>';
   }
 
-  function ringS(ratio, lvl, size = 58) {
+  // mark (0..1, pilihan) = garis penanda kedudukan sepatutnya hari ini
+  function ringS(ratio, lvl, size = 58, mark = null) {
     const r = size / 2 - 5, C = 2 * Math.PI * r, off = C * (1 - Math.max(0, Math.min(1, ratio || 0)));
-    return `<svg class="oring ${lvl}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="tr"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+    let mk = '';
+    if (mark != null && Number.isFinite(mark) && mark > 0 && mark < 1) {
+      const a = 2 * Math.PI * mark - Math.PI / 2, c = size / 2, r1 = r - 6, r2 = r + 4.5;
+      const P = rr => `${(c + rr * Math.cos(a)).toFixed(1)} ${(c + rr * Math.sin(a)).toFixed(1)}`;
+      mk = `<path d="M${P(r1)} L${P(r2)}" class="mk"/>`;
+    }
+    return `<svg class="oring ${lvl}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="tr"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>${mk}</svg>`;
   }
   const momPill = (v, inv) => v == null || !Number.isFinite(v) ? '' : `<span class="tp ${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v) >= 999 ? '>999' : Math.abs(v).toFixed(0)}%</span>`;
   // Penerangan seksyen dipapar di bawah seksyen: disimpan, kemudian dikeluarkan sebelum seksyen seterusnya atau di hujung paparan.

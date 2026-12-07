@@ -1431,3 +1431,19 @@ dialog::backdrop { background: var(--night-a50); }
 .opc-t tr.tot th, .opc-t tr.tot td { border-bottom: 0; border-top: 1.5px solid var(--text-2); font-weight: 700; }
 .opc-sd { font-weight: 700; } .opc-sd.good { color: var(--good); } .opc-sd.warn { color: var(--warn); } .opc-sd.bad { color: var(--bad); } .opc-sd.na { color: var(--muted); font-weight: 500; }
 .opc-f { font-size: 12px; color: var(--muted); }
+
+/* Sasaran hari ini (hero Overview) + penanda cincin */
+.oring .mk { stroke: var(--white); stroke-width: 2.5; stroke-linecap: round; }
+.ov-td { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--white-a16); }
+.ov-td-h { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .85; margin-bottom: var(--space-xs); }
+.ov-td-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ov-td-i { display: flex; flex-direction: column; gap: 2px; padding: var(--space-xs) var(--space-md); }
+.ov-td-i + .ov-td-i { border-left: 1px solid var(--white-a16); }
+.ov-td-i > b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.ov-td-i > small { font-size: 11.5px; opacity: .75; }
+.ov-td-s { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-xs); margin-top: var(--space-2xs); font-size: 12px; color: var(--white-a70); }
+.ov-td-s b { color: var(--white); }
+.ov-td-s em { font-style: normal; font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.ov-td-s em.up { background: var(--mint2-a20); color: var(--hex-6ff0b4); } .ov-td-s em.dn { background: var(--rose-a20); color: var(--hex-ff9da1); }
+.mk-ic { display: inline-block; width: 2.5px; height: 11px; border-radius: 2px; background: var(--white); margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 560px) { .ov-td-i { padding: var(--space-xs) var(--space-sm); } .ov-td-i > b { font-size: 22px; } }

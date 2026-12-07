@@ -856,6 +856,37 @@
     return out;
   }
 
+  // Sasaran HARI INI (Lead/Walk-in ikut target, level company). Hanya bulan semasa.
+  // sepatutnya = jumlah target outlet × (hari operasi 1..hari ini ÷ hari operasi sebulan), iaitu kedudukan sepatutnya bila tutup kedai hari ini.
+  // hariIni = baki target setiap outlet yang BUKA hari ini ÷ baki hari operasinya (termasuk hari ini). HQ tiada target harian, tak dikira.
+  function leadToday(ds, y, m, now = new Date()) {
+    const LC = leadCategories(ds, y, m), plan = LC.plan;
+    if (!plan || now.getFullYear() !== y || now.getMonth() + 1 !== m) return null;
+    const day = now.getDate(), dim = daysIn(y, m), dow = now.getDay();
+    const out = { day, dow };
+    for (const kind of ['lead', 'walkin']) {
+      let expected = 0, need = 0, open = 0;
+      for (const x of KEYS.outlet4) {
+        const total = opDays(x, y, m), tgt = plan.outlets[x][kind].total; if (!total) continue;
+        expected += tgt * opDays(x, y, m, 1, day) / total;
+        const closed = (CFG.targets.leadPlan.closedWeekdays || {})[x] || [];
+        if (closed.includes(dow)) continue;
+        open++;
+        const v = LC.outlets[x] && LC.outlets[x][kind];
+        const act = v ? CATS_TGT.reduce((a, k) => a + (v[k] || 0), 0) : 0;
+        const left = opDays(x, y, m, Math.max(day, (LC.lastDay || 0) + 1), dim) || 1;
+        need += Math.max(0, tgt - act) / left;
+      }
+      const k = LC[kind].total, target = k.target;
+      // skala ikut target company (termasuk beza angka PDF) supaya selari dengan cincin
+      const tOut = KEYS.outlet4.reduce((a, x) => a + plan.outlets[x][kind].total, 0);
+      const sc = tOut && target ? target / tOut : 1;
+      expected = Math.round(expected * sc);
+      out[kind] = { actual: k.actual, target, expected, diff: k.actual == null ? null : k.actual - expected, need: Math.ceil(need), open, mark: target ? expected / target : null };
+    }
+    return out;
+  }
+
   // Lead & walk-in setiap outlet ikut kategori, berbanding jangkaan setakat hari data terakhir (day to date).
   // sepatutnya = target outlet × (hari operasi outlet dah lepas ÷ hari operasi sebulan), dibundar.
   // diff = actual − sepatutnya: + surplus, − deficit. Bulan lengkap: sepatutnya = target penuh.
@@ -879,7 +910,7 @@
     return { available: LC.available, noTarget: !plan, lastDay: prog.day, dim: prog.dim, live: outlets.some(o => o.pace < 1), outlets };
   }
 
-  const API = { leadOutletPace, leadCategories, leadPlan, leadProgress, leadDaily, opDays, parseLeadDetail, company, companyCompare, scorecard, kpis, funnel, insights, monthCore, prevYM, change, parseCSV, num, parseDate, parseDaily, parsePosts, parseLinktree, parseNamed, KEYS, loadAll, loadMonthPosts, monthsAvailable, social, contentStats, outletStats, monthlySeries, status, tierOf, ym, daysIn };
+  const API = { leadOutletPace, leadToday, leadCategories, leadPlan, leadProgress, leadDaily, opDays, parseLeadDetail, company, companyCompare, scorecard, kpis, funnel, insights, monthCore, prevYM, change, parseCSV, num, parseDate, parseDaily, parsePosts, parseLinktree, parseNamed, KEYS, loadAll, loadMonthPosts, monthsAvailable, social, contentStats, outletStats, monthlySeries, status, tierOf, ym, daysIn };
   root.KD = API;
   if (typeof module !== 'undefined') module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
