@@ -219,6 +219,7 @@
       ['walkin', S.contentSubmit, T.walkin, r => parseDaily(r, KEYS.outlet4)],
       ['linktree', S.reportContent, CFG.linktree, parseLinktree],
       ...(S.leadDetail ? [['leadDetail', S.leadDetail, CFG.leadDetail, parseLeadDetail]] : []),
+      ...(S.leadDetail && CFG.murpatiLead ? [['murpatiLead', S.leadDetail, CFG.murpatiLead, parseMurpatiLead]] : []),
     ];
     let done = 0;
     await Promise.all(tasks.map(async ([name, id, opts, fn]) => {
@@ -233,6 +234,7 @@
       onProgress && onProgress(++done, tasks.length);
     }));
     // Mirror masterFRONT ada: jumlah lead/walk-in diambil dari pecahan kategori (sumber sama yang outlet isi)
+    if (ds.leadDetail && ds.murpatiLead && ds.murpatiLead.length) applyMurpatiLead(ds.leadDetail, ds.murpatiLead);
     if (ds.leadDetail && ds.leadDetail.length) {
       ds.leads = totalsFromDetail(ds.leadDetail, 'lead');
       ds.walkin = totalsFromDetail(ds.leadDetail, 'walkin');
@@ -304,6 +306,47 @@
       if (any) out.push(rec);
     }
     return out;
+  }
+  // Tab Murpati: [{ iso, date, KUL: {phone, repair, cc, others}, ..., HQ }]. Baris tanpa angka dilangkau.
+  function parseMurpatiLead(rows) {
+    const M = CFG.murpatiLead;
+    const norm = h => String(h || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const head = (rows[0] || []).map(norm);
+    const col = name => { const i = head.indexOf(norm(name)); if (i < 0) throw new Error(`Kolum "${name}" tiada dalam tab Murpati`); return i; };
+    const plan = Object.entries(M.outlets).map(([o, names]) => [o, names.map(col)]);
+    const hq = col(M.hq);
+    const out = [];
+    for (const r of rows.slice(1)) {
+      const d = parseDate(r[0]); if (!d) continue;
+      const iso = `${ym(d.y, d.m)}-${String(d.d).padStart(2, '0')}`;
+      if (iso < M.from) continue;
+      const rec = { iso, date: d, HQ: num(r[hq]) }; let any = rec.HQ != null;
+      for (const [o, idx] of plan) {
+        const v = {}; CATS.forEach((c, i) => { v[c] = num(r[idx[i]]); if (v[c] != null) any = true; });
+        rec[o] = v;
+      }
+      if (any) out.push(rec);
+    }
+    return out;
+  }
+  // Ganti lead (bukan walk-in) dalam leadDetail dengan angka Murpati untuk tarikh yang ada dalam tab Murpati.
+  function applyMurpatiLead(detail, murpati) {
+    const isoOf = d => `${ym(d.y, d.m)}-${String(d.d).padStart(2, '0')}`;
+    const byIso = new Map(detail.map(r => [isoOf(r.date), r]));
+    for (const m of murpati) {
+      let rec = byIso.get(m.iso);
+      if (!rec) {
+        rec = { date: m.date, HQ: { lead: [null, null] } };
+        for (const o of KEYS.outlet4) rec[o] = { lead: {}, walkin: Object.fromEntries(CATS.map(c => [c, null])) };
+        detail.push(rec); byIso.set(m.iso, rec);
+      }
+      for (const o of KEYS.outlet4) {
+        if (!rec[o]) rec[o] = { lead: {}, walkin: Object.fromEntries(CATS.map(c => [c, null])) };
+        rec[o].lead = { ...m[o] };
+      }
+      rec.HQ = { lead: [m.HQ, null] };
+    }
+    detail.sort((a, b) => isoOf(a.date).localeCompare(isoOf(b.date)));
   }
   // Jumlah harian setiap outlet (format sama dengan tab Leads / Walk-in CONTENT SUBMIT).
   // Phone + Repair + CC sahaja, sebab jumlah ini dibanding dengan target (scorecard, outlet, trend, funnel).

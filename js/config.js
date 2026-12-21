@@ -73,6 +73,21 @@
       hq: { lead: ['hq ONLINE POSTAGE LEAD', 'hq BUYBACK LEAD'] },
     },
 
+    // Lead dari Murpati (chat WhatsApp baru) ganti lead Outlet Tracker mulai 20/12/2026 (keputusan pengguna 21 Dis 2026).
+    // Tab "Murpati" dalam sheet Mirror, diisi setiap pagi oleh tugas report Murpati. Walk-in kekal dari masterFRONT.
+    // CRM 1 ganti lead HQ. TikTok tak masuk jumlah (elak kira dua kali bila customer pindah ke WhatsApp outlet).
+    // CC = trade-in + buyback, Others = lain-lain.
+    murpatiLead: {
+      gid: 902, range: 'A1:S400', from: '2026-12-20',
+      outlets: {
+        KUL: ['kul LEAD PHONE', 'kul LEAD REPAIR', 'kul LEAD CC', 'kul LEAD OTHERS'],
+        AOR: ['aor LEAD PHONE', 'aor LEAD REPAIR', 'aor LEAD CC', 'aor LEAD OTHERS'],
+        SP: ['sgp LEAD PHONE', 'sgp LEAD REPAIR', 'sgp LEAD CC', 'sgp LEAD OTHERS'],
+        PDG: ['pdg LEAD PHONE', 'pdg LEAD REPAIR', 'pdg LEAD CC', 'pdg LEAD OTHERS'],
+      },
+      hq: 'crm1 LEAD',
+    },
+
     outlets: ['KUL', 'AOR', 'SP', 'PDG'],
     outletNames: { KUL: 'Kulim / Kelang Lama', AOR: 'Alor Setar', SP: 'Sg. Petani', PDG: 'Pendang', HQ: 'HQ', REPOST: 'Repost' },
 
