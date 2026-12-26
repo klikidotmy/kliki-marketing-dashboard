@@ -3,8 +3,8 @@
  * nav: kept · signature: kept · states: hover, focus, active, disabled, loading, empty, error
  * axes: light/grotesk-sans/chromatic-blue · posture: kept · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H3 E3 S3 R3 V3 · weakest: R, the category bands stay coloured so the meeting finds Phone, Repair and CC at a glance */
-@import url("./tokens.css?v=55");
-@import url("./base.css?v=55");
+@import url("./tokens.css?v=59");
+@import url("./base.css?v=59");
 /* KLIKI Marketing Dashboard — v11 (restyle: brand KLIKI, Inter, permukaan rata) */
 :root {
   color-scheme: light;
@@ -265,9 +265,10 @@ main.v-funnel, main.v-ringkasan, main.v-content, main.v-outlet, main.v-trend { m
     background: var(--brand-deep); color: var(--white);
   }
   .m-logo { display: block; height: 22px; width: auto; }
-  .brand { flex-direction: column; align-items: flex-start; gap: var(--space-2xs); }
+  .brand { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); }
+  .ttl { max-width: 100%; }
   .ttl h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .status-line { font-size: 11px; color: var(--white-a82); max-width: 44vw; }
+  .status-line { font-size: 11px; line-height: 1.25; color: var(--white-a82); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .status-line.err { color: var(--white); }
   .top select { color: var(--white); background-color: var(--white-a16); border-color: transparent;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); padding: var(--space-xs) 32px var(--space-xs) var(--space-sm); }
@@ -921,7 +922,7 @@ li.lv-good .mr-v small { color: var(--good); } li.lv-warn .mr-v small { color: v
 .tc-m { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
 .tc-m span { font-size: 11.5px; color: var(--muted); padding: var(--space-2xs) var(--space-sm); border-radius: 999px; background: var(--surface-2); }
 .tc-m b { color: var(--text); }
-.tlg { display: flex; gap: var(--space-md); margin-top: var(--space-sm); font-size: 12px; color: var(--text-2); }
+.tlg { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); margin-top: var(--space-sm); font-size: 12px; color: var(--text-2); }
 .tlg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: var(--space-xs); vertical-align: -1px; }
 .tchart { width: 100%; height: auto; display: block; margin-top: var(--space-sm); overflow: visible; touch-action: pan-y; }
 .tchart .tg { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 4; }
@@ -976,6 +977,7 @@ li.lv-good .mr-v small { color: var(--good); } li.lv-warn .mr-v small { color: v
 .ct-pp { margin-left: var(--space-xs); font-size: 11px; font-weight: 500; color: var(--muted); }
 
 .ct-plats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-sm); }
+@media (max-width: 1599.98px) { .ct-plats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 1400px) { .ct-plats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ct-pc-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
 .ct-ph { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md) var(--space-md); color: var(--white); background: var(--c2); }
@@ -1236,8 +1238,8 @@ a.ct-item:hover, a.ct-first:hover { border-color: var(--bar-soft); }
 @media (max-width: 640px) { .ov-hero .ov-badge { padding: var(--space-2xs) var(--space-sm); font-size: 11.5px; } }
 
 /* Kategori lead/walk-in: 4 kad (Phone, Repair, CC, Others) */
-@media (min-width: 901px) and (max-width: 1279.98px) { .ov-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1280px) { .ov-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 901px) and (max-width: 1439.98px) { .ov-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1440px) { .ov-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .oc-g-plain { justify-content: center; gap: var(--space-2xs); }
 .oc-g-plain .oc-gl { margin-top: 0; }
 .oc-g-plain b { font-size: 34px; }
@@ -1452,3 +1454,16 @@ dialog::backdrop { background: var(--night-a50); }
 
 /* UI bersih: nota kecil bawah kad disembunyikan (amaran .warn-box kekal) */
 #view .chart-cap, #view .oc-n, #view .cf-note, #view .h2-note { display: none !important; }
+
+/* Telefon kecil: angka dan label tak terpotong */
+@media (max-width: 374.98px) {
+  .ct-ring, .ct-ring svg { width: 56px; height: 56px; }
+  .ct-ring .ct-pc { font-size: 12px; }
+}
+@media (max-width: 345px) {
+  .top { gap: var(--space-2xs); }
+  .ct-kb { flex-direction: column; align-items: flex-start; }
+  .oc-ring { width: 100px; height: 100px; }
+  .an-t { padding: var(--space-sm) var(--space-xs); }
+  .an-t span { font-size: 12px; }
+}
