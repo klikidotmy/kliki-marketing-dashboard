@@ -38,7 +38,7 @@
 
   function statusWord(st, live) {
     if (st.level === 'good') return live ? 'On track' : 'Capai';
-    if (st.level === 'warn') return st.reason === 'up' ? 'Naik' : (live ? 'Perlahan' : 'Hampir');
+    if (st.level === 'warn') return st.reason === 'up' ? 'Bawah target, naik' : (live ? 'Perlahan' : 'Hampir');
     if (st.level === 'bad') return live ? 'Ketinggalan' : 'Belum';
     return 'Tiada data';
   }
@@ -50,12 +50,6 @@
     cc: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     others: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
     video: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 8.8v6.4l5.2-3.2z"/>',
-    tiktok: '<path d="M13.5 4v11.2a3.6 3.6 0 1 1-3.6-3.6M13.5 4c.3 2.7 2 4.4 4.8 4.6"/>',
-    instagram: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.7"/><path d="M16.5 7.5h.01"/>',
-    facebook: '<path d="M13 20v-9c0-2 1-3 3-3M9.5 12.5h6"/><circle cx="12" cy="12" r="8.5"/>',
-    youtube: '<rect x="3" y="6" width="18" height="12.5" rx="4"/><path d="M10.5 9.7v5l4.2-2.5z"/>',
-    threads: '<path d="M15.6 12a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 0 1 7.2 0zm0 0v1.4c0 3.4 4.4 2.8 4.4-1.6a8 8 0 1 0-3.2 6.6"/>',
-    telegram: '<path d="M21 4 3 11l6 2.3L21 4l-3 16-6-5M9 13.3V19l3-4"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     wa: '<path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5zM8.5 11h7M8.5 14h4"/>',
     kedai: '<path d="M4 9.5 5.5 4h13L20 9.5a2.7 2.7 0 0 1-5.3.6 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.5zM5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/>',
@@ -65,8 +59,24 @@
   };
   const svg = (k, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}>${LUKIS[k] || LUKIS.others}</svg>`;
   // Jubin warna 60x80 dengan ikon dan tajuk pendek; jubin neutral 44x52 dengan ikon sahaja
-  const kad = (warna, ikon, teks) => `<span class="jubin kad k-${warna}" aria-hidden="true">${svg(ikon)}<span>${esc(teks)}</span></span>`;
+  // Ada id video: cover sebenar menutup jubin; kalau gambar gagal dibuka, jubin warna kekal nampak
+  const COVER = window.KLIKI_COVER || {}, pad = n => String(n).padStart(2, '0');
+  const kad = (warna, ikon, teks, video = '') => `<span class="jubin kad k-${warna}" aria-hidden="true">${svg(ikon)}<span>${esc(teks)}</span>${video ? `<img src="cover/${video}.jpg" alt="" width="60" height="80" loading="lazy" onerror="this.remove()">` : ''}</span>`;
   const jubin = ikon => `<span class="jubin" aria-hidden="true">${svg(ikon)}</span>`;
+
+  // ---------- logo platform (Simple Icons, CC0) ----------
+  const LOGO = {
+    tiktok: 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z',
+    instagram: 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
+    facebook: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z',
+    youtube: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
+    threads: 'M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z',
+    telegram: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+    whatsapp: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z',
+    linktree: 'm13.73635 5.85251 4.00467-4.11665 2.3248 2.3808-4.20064 4.00466h5.9085v3.30473h-5.9365l4.22865 4.10766-2.3248 2.3338L12.0005 12.099l-5.74052 5.76852-2.3248-2.3248 4.22864-4.10766h-5.9375V8.12132h5.9085L3.93417 4.11666l2.3248-2.3808 4.00468 4.11665V0h3.4727zm-3.4727 10.30614h3.4727V24h-3.4727z',
+  };
+  // Petak logo dengan warna rasmi platform; hiasan, nama platform sentiasa ada sebagai teks
+  const logo = (k, cls = '') => `<span class="logo l-${k}${cls ? ' ' + cls : ''}" aria-hidden="true"><svg viewBox="0 0 24 24">${k === 'tiktok' ? `<path class="t1" d="${LOGO.tiktok}"/><path class="t2" d="${LOGO.tiktok}"/>` : ''}<path d="${LOGO[k]}"/></svg></span>`;
 
   // ---------- blok asas ----------
   const sek = (tajuk, sub = '', kira = '') => `<div class="sek"><h2>${tajuk}${kira !== '' ? ` <span>${kira}</span>` : ''}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
@@ -86,19 +96,32 @@
   function metrik({ label, kecil = '', nilai, target = '', pct = null, lebar = pct, lvl = 'na', kata = '', nota = '', mom = '', tanda = null, tip = '', extra = '' }) {
     return `<div class="metrik"><div class="m1"><span class="ml">${utuh(label)}${kecil ? ` <small>${kecil}</small>` : ''}</span><span class="mv"><b>${nilai}</b>${target ? ` <small>/ ${target}</small>` : ''}</span></div>
       ${lebar == null ? '' : palang(lebar, lvl, tanda, tip)}
-      ${kata || nota || mom ? `<div class="m2">${kata ? `<span class="kata ${lvl}">${kata}${pct == null ? '' : ` ${Math.round(pct)}%`}</span>` : ''}${nota ? `<span class="mn">${nota}</span>` : ''}${mom}</div>` : ''}${extra}</div>`;
+      ${kata || nota || mom ? `<div class="m2${kata.length > 12 && nota ? ' panjang' : ''}">${kata ? `<span class="kata ${lvl}">${pct == null ? '' : `${Math.round(pct)}% `}${kata}</span>` : ''}${nota ? `<span class="mn">${nota}</span>` : ''}${mom}</div>` : ''}${extra}</div>`;
   }
 
   // ---------- kepala skrin ----------
-  // Corak kepala: satu lajur titik sehari dalam bulan, menyala bila harinya dah lepas.
-  // Tinggi lajur hiasan sahaja, bukan data
+  // Corak kepala: lead sebenar setiap hari (4 outlet + HQ, semua kategori), jumlahnya sama dengan TOTAL LEAD.
+  // Satu lajur satu hari, 12 titik = hari tertinggi bulan itu. Satu titik samar = hari belum tiba atau tiada data.
+  function leadHarian(y, m) {
+    const dlm = r => r.date && r.date.y === y && r.date.m === m, hari = {};
+    const kutip = (r, v) => { const ada = v.filter(x => x != null); if (ada.length) hari[r.date.d] = (hari[r.date.d] || 0) + ada.reduce((a, x) => a + x, 0); };
+    const detail = ((state.ds && state.ds.leadDetail) || []).filter(dlm);
+    if (detail.length) detail.forEach(r => kutip(r, [...KD.KEYS.outlet4.flatMap(x => (r[x] ? Object.values(r[x].lead) : [])), ...(r.HQ ? [...r.HQ.lead, ...Object.values(r.HQ.cats || {})] : [])]));
+    else ((state.ds && state.ds.leads) || []).filter(dlm).forEach(r => kutip(r, [...KD.KEYS.outlet4.map(x => r[x]), r.HQ]));
+    return hari;
+  }
   function corak(key) {
-    const [y, m] = parseKey(key), dim = daysIn(y, m), hari = isCurrent(key) ? new Date().getDate() : dim, k = 126 / dim, f = n => n.toFixed(1);
+    const [y, m] = parseKey(key), dim = daysIn(y, m), k = 126 / dim, f = n => n.toFixed(1), lead = leadHarian(y, m);
+    const tinggi = Math.max(0, ...Object.values(lead)), puncak = Object.keys(lead).find(d => lead[d] === tinggi);
     let latar = '', on = '', off = '';
-    let d = ''; for (let x = -1296; x <= 420; x += 14) for (let q = -8; q > -270; q -= 14) if (x < -136 || x > 8 || q < -72) d += `M${x} ${q}h0`;
-    latar = `<path d="${d}"/>`;
-    for (let i = 0; i < dim; i++) { const n = 2 + Math.round(10 * Math.pow((i + 1) / dim, 1.35) + Math.sin(i * 1.1)); let t = ''; for (let j = 0; j < n; j++) t += `M${f(-126 + (i + .5) * k)} ${f(-8 - j * 4.6)}h0`; if (i < hari) on += t; else off += t; }
-    return `<svg class="corak" aria-hidden="true"><g class="latar">${latar}</g><path class="off" d="${off}"/><path class="on" d="${on}"/></svg>`;
+    for (let x = -1296; x <= 420; x += 14) for (let q = -8; q > -270; q -= 14) if (x < -136 || x > 8 || q < -80) latar += `M${x} ${q}h0`;
+    for (let i = 1; i <= dim; i++) {
+      const x = f(-126 + (i - .5) * k), n = lead[i] && tinggi ? Math.max(1, Math.round(12 * lead[i] / tinggi)) : 0;
+      if (!n) off += `M${x} -6h0`;
+      for (let j = 0; j < n; j++) on += `M${x} ${f(-6 - j * 4.4)}h0`;
+    }
+    const info = tinggi ? `Lead setiap hari, tertinggi ${fmt(tinggi)} pada ${puncak}/${m}` : '';
+    return `<svg class="corak"${info ? ` role="img" aria-label="${info}"` : ' aria-hidden="true"'}><path class="latar" d="${latar}"/><path class="off" d="${off}"/><path class="on" d="${on}"/>${info ? `<text x="0" y="-64" text-anchor="end">Lead harian</text>` : ''}</svg>`;
   }
   function kepala(key, sub, panel) {
     const [y, m] = parseKey(key), live = isCurrent(key);
@@ -107,6 +130,12 @@
   const sel = (nilai, label, bawah = '', titik = '') => `<div><b>${nilai}</b><span${titik ? ` class="titik ${titik}"` : ''}>${label}</span>${bawah ? `<small>${bawah}</small>` : ''}</div>`;
   const panelKosong = (n, isi, cls = '') => `<div class="panel p${n} ${cls}">${isi}</div>`;
 
+  // Bulatan pencapaian dalam kad: penuh = 100%, garis putih/hitam = kedudukan sepatutnya hari ini
+  function gelung(ratio, lvl, tanda, isi) {
+    const n = Math.max(0, Math.min(1, ratio || 0)), a = 2 * Math.PI * (tanda || 0), t = r => `${(50 + r * Math.sin(a)).toFixed(1)} ${(50 - r * Math.cos(a)).toFixed(1)}`;
+    return `<div class="gelung"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="off" cx="50" cy="50" r="43"/>${n ? `<circle class="${lvl}" cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="${(100 * n).toFixed(1)} 100" transform="rotate(-90 50 50)"/>` : ''}${tanda > 0 && tanda < 1 ? `<path class="jarum" d="M${t(37)}L${t(49)}"/>` : ''}</svg><b>${isi}</b></div>`;
+  }
+  const pil = (lvl, t) => `<span class="kata pil ${lvl}">${t}</span>`;
   // Lengkok pencapaian: penuh = 100%, garis tegak = kedudukan sepatutnya hari ini
   function dail(ratio, lvl, tanda) {
     const P = (t, r) => { const s = Math.PI * (1 - t); return `${(70 + r * Math.cos(s)).toFixed(1)} ${(66 - r * Math.sin(s)).toFixed(1)}`; }, n = Math.max(0, Math.min(1, ratio || 0));
@@ -122,7 +151,7 @@
   const tl = v => Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : Math.abs(v) >= 1e4 ? Math.round(v / 1e3) + 'K' : Math.round(v).toLocaleString('en-MY');
   // Bar bulanan: satu atau beberapa siri bertindan. Bulan dipilih = penuh dan berlabel; bulan lain lebih senyap.
   function tChart(rows, series, opts = {}) {
-    const W = opts.w || chartW(), H = opts.h || (W > 500 ? 220 : 180), pl = 42, pr = 4, pt = 28, pb = 24;
+    const W = opts.w || chartW(), H = opts.h || (W > 500 ? 220 : 180), pl = 42, pr = 14, pt = 28, pb = 24;
     const tot = rows.map(r => series.reduce((a, sr) => a + (r[sr.k] || 0), 0));
     const hasAny = rows.map(r => series.some(sr => r[sr.k] != null));
     let max = Math.max(...tot, opts.target || 0, 0) * 1.08, min = Math.min(...tot, 0) * 1.08;
@@ -147,7 +176,7 @@
             : `M${x},${y1 + h}V${y1 + rr}q0,-${rr} ${rr},-${rr}h${w - 2 * rr}q${rr},0 ${rr},${rr}V${y1 + h}z`}"/>`;
           if (!neg) acc += v;
         });
-        if (r._hl) label = `<text class="tv" x="${Math.min(cx, W - pr - 16).toFixed(1)}" y="${(tot[i] < 0 ? y(tot[i]) + 15 : y(tot[i]) - 8).toFixed(1)}" text-anchor="middle">${tl(tot[i])}</text>`;
+        if (r._hl) label = `<text class="tv" x="${Math.max(cx, cx - bw + w / 2 + 3 + tl(tot[i]).length * 3.9).toFixed(1)}" y="${(tot[i] < 0 ? y(tot[i]) + 15 : y(tot[i]) - 8).toFixed(1)}" text-anchor="middle">${tl(tot[i])}</text>`;
       }
       const tip = !hasAny[i] ? `${r._full}: tiada data` : `${r._full}: ${series.length > 1 ? series.map(sr => `${sr.n} ${fmt(r[sr.k])}`).join(', ') + ', Total ' + fmt(tot[i]) : fmt(tot[i])}${r._dim ? ' (data separa)' : ''}`;
       s += `<rect class="hit" x="${(pl + i * bw).toFixed(1)}" y="${pt - 10}" width="${bw.toFixed(1)}" height="${H - pt - pb + 10}" data-tip="${esc(tip)}"/>`;
@@ -217,38 +246,42 @@
     };
     const blokHari = (lab, t) => `<div><h3>${lab} perlu hari ini</h3><p class="dv"><b>${t.open ? fullN(t.need) : '—'}</b></p>
         <p class="m2"><span class="mn"><i class="ijarum" aria-hidden="true"></i>Sepatutnya <b>${fullN(t.expected)}</b></span>${t.diff == null ? '' : `<span class="kata ${t.diff >= 0 ? 'good' : 'bad'}">${t.diff >= 0 ? 'lebih' : 'kurang'} ${fullN(Math.abs(t.diff))}</span>`}</p></div>`;
-    h += `<div class="utama${TD ? '' : ' satu'}"><div class="dua">${blokDail('Lead', L, TD && TD.lead)}${blokDail('Walk-in', Wk, TD && TD.walkin)}</div>
+    h += `<div class="utama kotak${TD ? '' : ' satu'}"><div class="dua">${blokDail('Lead', L, TD && TD.lead)}${blokDail('Walk-in', Wk, TD && TD.walkin)}</div>
       ${TD ? `<div class="hariini"><h2>Sasaran hari ini <span>${HARI[TD.dow]} ${TD.day}/${m}</span></h2><div class="dua">${blokHari('Lead', TD.lead)}${blokHari('Walk-in', TD.walkin)}</div></div>` : ''}</div>`;
 
     h += sek('Lead & walk-in ikut kategori');
     if (!LC.available) h += kosong('Pecahan Phone, Repair dan Cash Converter belum disambung.');
     else {
-      const W = { phone: 'ungu', repair: 'perang', cc: 'hijau', others: 'kelabu' };
+      // Kad berwarna setiap kategori: bulatan, angka dan status di atas, kadar harian di bawah
       const satu = (lab, k, td, tanpa) => {
-        const p = pctN(k.actual, k.target);
-        return metrik({ label: lab, nilai: fullN(k.actual), target: k.target == null || tanpa ? '' : fullN(k.target), pct: tanpa ? null : p, lvl: st(k).level, kata: tanpa || k.target == null ? '' : statusWord(st(k), k.partial), nota: tanpa ? 'tiada target' : kadar(k), mom: ubah(k.mom), tanda: td ? td.mark : null });
+        const p = pctN(k.actual, k.target), bebas = tanpa || k.target == null;
+        return `<div class="${bebas ? 'bebas' : ''}">${bebas ? '' : gelung((k.actual || 0) / k.target, st(k).level, td ? td.mark : null, `${p}%`)}<h4>${lab}</h4><p class="dv"><b>${fullN(k.actual)}</b>${bebas ? '' : ` <small>/ ${fullN(k.target)}</small>`}</p>${bebas ? '' : pil(st(k).level, statusWord(st(k), k.partial))}</div>`;
       };
-      h += `<ul class="rata lajur">${CAT_KEYS.map(c => {
+      const kaki = (lab, k, tanpa) => `<li><b>${lab}</b><span class="mn">${tanpa ? 'tiada target' : kadar(k)}</span>${ubah(k.mom)}</li>`;
+      h += `<div class="grid2">${CAT_KEYS.map(c => {
         const td = TD && TD.cats[c], tanpa = c === 'others';
-        return `<li class="baris">${kad(W[c], c, CAT_NAME[c])}<div class="butir"><h3 class="sr">${CAT_NAME[c]}</h3>${satu('Lead', LC.lead[c], td && td.lead, tanpa)}${satu('Walk-in', LC.walkin[c], td && td.walkin, tanpa)}</div></li>`;
-      }).join('')}</ul>`;
+        return `<article class="kat k-${c}"><header>${svg(c)}<h3>${CAT_NAME[c]}</h3></header><div class="dua">${satu('Lead', LC.lead[c], td && td.lead, tanpa)}${satu('Walk-in', LC.walkin[c], td && td.walkin, tanpa)}</div><ul>${kaki('Lead', LC.lead[c], tanpa)}${kaki('Walk-in', LC.walkin[c], tanpa)}</ul></article>`;
+      }).join('')}</div>`;
     }
     return h + await statusKpi(key);
   }
 
   // ---------- Status KPI (dulu tab Analisis) ----------
   const NA_WHY = { 'Linktree & WhatsApp': 'LINKTREE belum diisi untuk bulan ini (dikemas kini sebulan sekali)', 'Leads & Walk-in': 'Tab Leads / Walk-in belum ada data bulan ini', TikTok: 'Tiada data tab Tiktok bulan ini', Content: 'Tab per-post tiada data' };
+  // KPI satu platform guna logo platform tu; KPI Content dan kedai kekal ikon neutral
+  const KPI_LOGO = { telegram: 'telegram', wa: 'whatsapp', uniqueClicks: 'linktree', ctrProfile: 'linktree', ctrAction: 'linktree' };
+  const ikonKpi = k => (k.group === 'TikTok' ? logo('tiktok') : KPI_LOGO[k.id] ? logo(KPI_LOGO[k.id]) : jubin(G_IKON[k.group]));
   const G_IKON = { Content: 'video', TikTok: 'tiktok', 'Linktree & WhatsApp': 'link', 'Leads & Walk-in': 'kedai' };
   async function statusKpi(key) {
     const [y, m] = parseKey(key), { c, pc, cPace, live } = await monthContent(key);
     const prevLbl = monShort(...KD.prevYM(y, m)), sc = KD.scorecard(state.ds, y, m, c, pc, cPace), dim = daysIn(y, m);
     const n = sc.list.length, nH = sc.hit.length, nM = sc.miss.length, nN = sc.na.length;
-    // Belum capai dipecah: kuning (80–99% / naik) dulu, merah (jauh) kemudian
+    // Belum capai dipecah: merah (jauh) dulu, kuning (80–99% / naik) kemudian
     const missW = sc.miss.filter(k => k.status.level === 'warn'), missB = sc.miss.filter(k => k.status.level !== 'warn');
     let h = sek('Status KPI', `<b>${nH} / ${n}</b> KPI ${live ? 'on track' : 'capai target'}, ${n ? Math.round(100 * nH / n) : 0}%${nM ? `. ${nM} perlu tindakan` : ''}`);
     const tapis = (id, kira, lab, titik) => `<button type="button" data-kpi="${id}" aria-pressed="${state.kpi === id}"${kira ? '' : ' disabled'}><b>${kira}</b><span${titik ? ` class="titik ${titik}"` : ''}>${lab}</span></button>`;
     if (state.kpi !== 'semua' && !{ good: nH, warn: missW.length, bad: missB.length, na: nN }[state.kpi]) state.kpi = 'semua';
-    h += `<div class="panel p5" role="group" aria-label="Tapis KPI">${tapis('semua', n, 'Semua')}${tapis('good', nH, live ? 'On track' : 'Capai', 'good')}${tapis('warn', missW.length, 'Dikejar', 'warn')}${tapis('bad', missB.length, live ? 'Jauh' : 'Gagal', 'bad')}${tapis('na', nN, 'Tiada data', 'na')}</div>`;
+    h += `<div class="panel p5" role="group" aria-label="Tapis KPI">${tapis('semua', n, 'Semua')}${tapis('bad', missB.length, live ? 'Jauh' : 'Gagal', 'bad')}${tapis('warn', missW.length, 'Dikejar', 'warn')}${tapis('good', nH, live ? 'On track' : 'Capai', 'good')}${tapis('na', nN, 'Tiada data', 'na')}</div>`;
 
     const baris = k => {
       const st = k.status, pct = k.floor ? null : st.pct, tg = k.floor ? `≥ ${fmt(k.target)}` : fmtVal(k.target, k.unit);
@@ -261,16 +294,19 @@
       else if (gap > 0) nota = k.unit === '%' ? `Kurang ${fmtVal(gap, '%')} dari target` : `Kurang ${fmt(gap)} dari target`;
       if (paced) nota = `Patut <b>${fmt(Math.round(should))}</b> hari ini${nota ? `, ${nota}` : ''}`;
       const mom = k.floor || (k.nowN != null && k.nowN < 0) ? beza(k, k.prev) : ubah(k.mom);
-      return `<li class="baris">${jubin(G_IKON[k.group])}<div class="butir">${metrik({ label: esc(k.label), nilai: fmtVal(k.actual, k.unit), target: tg, pct, lebar: pct == null ? 0 : pct, lvl: st.level, kata: statusWord(st, k.partial), nota: esc(k.group || ''), mom, tanda: paced ? k.pace : null, tip: paced ? `Patut ${fmt(Math.round(should))} hari ini` : '', extra: nota ? `<p class="nota">${nota}</p>` : '' })}</div></li>`;
+      return `<li class="kotak kk"><div class="kk1">${ikonKpi(k)}<div class="butir"><h3 class="ml">${utuh(esc(k.label))}</h3><span class="meta">${esc(k.group || '')}</span></div>${pil(st.level, statusWord(st, k.partial))}</div>
+        <div class="m1"><span class="mv"><b>${fmtVal(k.actual, k.unit)}</b> <small>/ ${tg}</small></span>${pct == null ? '' : `<span class="kata pc ${st.level}">${Math.round(pct)}%</span>`}</div>${palang(pct == null ? 0 : pct, st.level, paced ? k.pace : null, paced ? `Patut ${fmt(Math.round(should))} hari ini` : '')}
+        <div class="m2"><span class="mn">${nota}</span>${mom}</div></li>`;
     };
-    const blok = (id, tajuk, list) => list.length ? `<section data-lvl="${id}"${state.kpi === 'semua' || state.kpi === id ? '' : ' hidden'}>${sek(tajuk, '', list.length)}<ul class="rata lajur">${list.map(baris).join('')}</ul></section>` : '';
-    h += blok('good', live ? 'KPI on track' : 'KPI capai target', sc.hit);
-    h += blok('warn', live ? 'KPI perlu dikejar' : 'KPI hampir capai / naik', missW);
+    const blok = (id, tajuk, list) => list.length ? `<section data-lvl="${id}"${state.kpi === 'semua' || state.kpi === id ? '' : ' hidden'}>${sek(tajuk, '', list.length)}<ul class="grid2">${list.map(baris).join('')}</ul></section>` : '';
     h += blok('bad', live ? 'KPI jauh ketinggalan' : 'KPI gagal capai', missB);
+    h += blok('warn', live ? 'KPI perlu dikejar' : 'KPI hampir capai / naik', missW);
+    // Yang dah on track dilipat; terbuka bila penapis On track ditekan
+    if (nH) h += `<section data-lvl="good"${state.kpi === 'semua' || state.kpi === 'good' ? '' : ' hidden'}><details class="lipat kotak kpi"${state.kpi === 'good' ? ' open' : ''}><summary class="sek"><h2>${live ? 'KPI on track' : 'KPI capai target'} <span>${nH}</span></h2>${svg('panah', 'panah')}</summary><ul class="grid2">${sc.hit.map(baris).join('')}</ul></details></section>`;
     if (nN) {
       const byG = {};
       for (const k of sc.na) (byG[k.group] = byG[k.group] || []).push(k.label);
-      h += `<section data-lvl="na"${state.kpi === 'semua' || state.kpi === 'na' ? '' : ' hidden'}>${sek('Tiada data', 'Tak dikira sebagai 0', nN)}<ul class="rata lajur">${Object.entries(byG).map(([g, l]) => `<li class="baris">${jubin(G_IKON[g])}<div class="butir"><h3>${esc(l.join(', '))}</h3><p class="meta">${esc(g)}</p><p class="nota">${esc(NA_WHY[g] || 'Sumber data kosong')}</p></div></li>`).join('')}</ul></section>`;
+      h += `<section data-lvl="na"${state.kpi === 'semua' || state.kpi === 'na' ? '' : ' hidden'}>${sek('Tiada data', 'Tak dikira sebagai 0', nN)}<ul class="rata kotak">${Object.entries(byG).map(([g, l]) => `<li class="baris">${g === 'TikTok' ? logo('tiktok') : g.startsWith('Linktree') ? logo('linktree') : jubin(G_IKON[g])}<div class="butir"><h3>${esc(l.join(', '))}</h3><p class="meta">${esc(g)}</p><p class="nota">${esc(NA_WHY[g] || 'Sumber data kosong')}</p></div></li>`).join('')}</ul></section>`;
     }
     if (!c) h += amaran(`KPI content tidak dinilai kerana tab per-post ${monLabel(key)} tiada data.`);
 
@@ -278,9 +314,9 @@
     const withMom = sc.list.filter(k => k.mom != null && Number.isFinite(k.mom) && !k.floor);
     const up = [...withMom].sort((a, b) => b.mom - a.mom).filter(k => k.mom > 0).slice(0, 5), down = [...withMom].sort((a, b) => a.mom - b.mom).filter(k => k.mom < 0).slice(0, 5);
     const senarai = (t, list) => `<div><h3>${t}</h3>${list.length ? `<ul class="gerak">${list.map(k => `<li><span>${utuh(esc(k.label))}</span>${ubah(k.mom)}</li>`).join('')}</ul>` : '<p class="nota">Tiada</p>'}</div>`;
-    h += `<div class="pasang"><section>${sek('Insights')}${ins.length ? `<ul class="rata">${ins.map(i => `<li class="ins"><div><h3>${esc(i.title)}</h3><p class="nota">${esc(i.text)}</p></div><span class="kata ${i.kind === 'good' ? 'good' : 'bad'}">${i.kind === 'good' ? 'Baik' : 'Perhatian'}${i.chip ? `<b>${esc(i.chip)}</b>` : ''}</span></li>`).join('')}</ul>` : kosong('Belum cukup data.')}
+    h += `<div class="pasang"><section>${sek('Insights')}${ins.length ? `<ul class="grid1">${ins.map(i => `<li class="ins ${i.kind === 'good' ? 'good' : 'bad'}"><div><h3>${esc(i.title)}</h3><p class="nota">${esc(i.text)}</p></div><span class="kata ${i.kind === 'good' ? 'good' : 'bad'}">${i.kind === 'good' ? 'Baik' : 'Perhatian'}${i.chip ? `<b>${esc(i.chip)}</b>` : ''}</span></li>`).join('')}</ul>` : kosong('Belum cukup data.')}
       ${f.weakest && ACT[f.weakest.id] ? fokus(`Cadangan fokus: ${esc(f.weakest.label)}`, ACT[f.weakest.id]) : ''}</section>
-      <section>${sek(`Perubahan vs ${prevLbl}`, 'Dinormalkan ikut hari data')}<div class="gerak2">${senarai('Naik paling banyak', up)}${senarai('Turun paling banyak', down)}</div></section></div>`;
+      <section>${sek(`Perubahan vs ${prevLbl}`, 'Dinormalkan ikut hari data')}<div class="gerak2 kotak">${senarai('Naik paling banyak', up)}${senarai('Turun paling banyak', down)}</div></section></div>`;
     return h;
   }
   const fokus = (t, x) => `<div class="fokus"><h3>${t}</h3><p>${x}</p></div>`;
@@ -288,7 +324,7 @@
   // =========================================================
   // CONTENT
   // =========================================================
-  const T_IKON = [[/repair/i, 'repair', 'perang'], [/trade|buyback|\bcc\b/i, 'cc', 'hijau'], [/phone|iphone|android/i, 'phone', 'ungu']];
+  const T_IKON = [[/repair/i, 'repair', 'repair'], [/trade|buyback|\bcc\b/i, 'cc', 'cc'], [/phone|iphone|android/i, 'phone', 'phone']];
   async function viewContent(key) {
     const [y, m] = parseKey(key), { res, c, pc, cPace } = await monthContent(key);
     const cc = KD.companyCompare(state.ds, y, m), co = cc.cur, dim = daysIn(y, m);
@@ -302,15 +338,15 @@
       const sc = KD.scorecard(state.ds, y, m, c, pc, cPace);
       const OUT = { totalContent: ['Total post', 'Semua post bulan ini'], pov: ['POV Customer', 'Video POV customer'], strategic: ['Strategic', 'Educational, trend, review, promo'], postViews: ['Views content', 'Jumlah view semua post'] };
       if (res.warning) h += amaran(esc(res.warning));
-      h += `<ul class="rata lajur">${Object.keys(OUT).map(id => sc.list.find(k => k.id === id)).filter(Boolean).map(k => {
+      h += `<ul class="empat">${Object.keys(OUT).map(id => sc.list.find(k => k.id === id)).filter(Boolean).map(k => {
         const f = k.id === 'postViews' ? fmt : fullN;
-        return `<li class="biasa">${metrik({ label: OUT[k.id][0], nilai: f(k.actual), target: f(k.target), pct: k.status.pct, lebar: k.status.pct || 0, lvl: k.status.level, kata: statusWord(k.status, k.partial), nota: OUT[k.id][1], mom: ubah(k.mom), tanda: k.pace < 1 ? k.pace : null })}</li>`;
+        return `<li class="kotak gk"><div class="gk1"><h3 class="ml">${OUT[k.id][0]}</h3>${ubah(k.mom)}</div><div class="gk2">${gelung((k.status.pct || 0) / 100, k.status.level, k.pace < 1 ? k.pace : null, k.status.pct == null ? '—' : `${Math.round(k.status.pct)}%`)}<p class="mv"><b>${f(k.actual)}</b> <small>/ ${f(k.target)}</small></p></div>${pil(k.status.level, statusWord(k.status, k.partial))}<p class="nota">${OUT[k.id][1]}</p></li>`;
       }).join('')}</ul>`;
       if (c.noType) h += amaran(`${c.noType} post tiada TYPE dalam sheet, jadi tak dikira sebagai POV atau Strategic.`);
       if (c.hasType) {
         const mix = (tajuk, counts, tg) => {
           const tot = Object.keys(tg).reduce((a, k) => a + (counts[k] || 0), 0), tt = Object.values(tg).reduce((a, b) => a + b, 0);
-          return `<section>${sek(tajuk, `<b>${tot}</b> / ${tt} post`)}<ul class="rapat">${Object.keys(tg).map(k => {
+          return `<section class="kotak">${sek(tajuk, `<b>${tot}</b> / ${tt} post`)}<ul class="rapat">${Object.keys(tg).map(k => {
             const st = KD.status(counts[k], tg[k], cPace);
             return `<li>${metrik({ label: esc(k), kecil: `<span class="kata ${st.level}">${statusWord(st, cPace < 1)}</span>`, nilai: counts[k], target: tg[k], lebar: 100 * counts[k] / tg[k], lvl: st.level })}</li>`;
           }).join('')}</ul></section>`;
@@ -321,16 +357,15 @@
 
     // ---- 2. Prestasi platform ----
     const sgn = v => v == null ? '—' : (v > 0 ? '+' : '') + fmt(v), ch = (k, p) => ubah(cc.ch(k, p.id));
-    const WP = { tiktok: 'merah', instagram: 'magenta', facebook: 'nila', youtube: 'bata', threads: 'hitam', telegram: 'biru' };
-    const plat = (p, meta, tiga) => `<li class="baris atas">${kad(WP[p.id] || 'kelabu', p.id, p.name)}<div class="butir"><h3 class="sr">${esc(p.name)}</h3><div class="m1"><span class="ml">Views</span><span class="mv"><b>${fmt(p.views)}</b> ${ch('views', p)}</span></div>
-        <p class="meta">${meta}${p.days}/${dim} hari data</p><dl class="tiga">${tiga.map(([l, v, d]) => `<div><dt>${l}</dt><dd>${v} ${d || ''}</dd></div>`).join('')}</dl></div></li>`;
-    const extra = p => plat(p, `${p.followers == null ? '—' : fmt(p.followers)} followers, `, p.id === 'telegram'
+    const plat = (p, kanan, tiga) => `<li class="plat p-${p.id}"><header>${logo(p.id)}<div class="butir"><h3>${esc(p.name)}</h3><span class="meta">${p.days}/${dim} hari data</span></div>${kanan ? `<p><b>${kanan[0]}</b><span>${kanan[1]}</span></p>` : ''}</header>
+        <div class="isi"><p class="mv"><b>${fmt(p.views)}</b> views ${ch('views', p)}</p><dl class="tiga">${tiga.map(([l, v, d]) => `<div><dt>${l}</dt><dd>${v} ${d || ''}</dd></div>`).join('')}</dl></div></li>`;
+    const extra = p => plat(p, [p.followers == null ? '—' : fmt(p.followers), 'followers'], p.id === 'telegram'
       ? [['Joined', fmt(p.newFollowers)], ['Net growth', sgn(p.netFollowers)], ['Shares + reactions', fmt(p.engagement), ch('engagement', p)]]
       : [['Follow baru', fmt(p.newFollowers), ch('newFollowers', p)], ['Unfollow', fmt(p.lostFollowers)], ['Net followers', sgn(p.netFollowers)]]);
-    h += sek('Prestasi platform') + `<ul class="rata lajur">${co.plats.map(p => {
+    h += sek('Prestasi platform') + `<ul class="grid2">${co.plats.map(p => {
       if (p.extra) return p.days ? extra(p) : '';
       const share = co.views && p.views != null ? Math.round(100 * p.views / co.views) : null;
-      return plat(p, share != null ? `${share}% daripada views, ` : '', p.id === 'youtube'
+      return plat(p, share != null ? [`${share}%`, 'daripada views'] : null, p.id === 'youtube'
         ? [['Watch time', p.watchHours == null ? '—' : fmt(p.watchHours) + ' j', ch('watchHours', p)], ['CTR thumbnail', p.ctr == null ? '—' : p.ctr.toFixed(1) + '%'], ['Subscriber baru', fmt(p.newFollowers)]]
         : [['Reach', fmt(p.reach)], ['Engagement', fmt(p.engagement), ch('engagement', p)], ['Follower baru', fmt(p.newFollowers)]]);
     }).join('')}${co.extra.filter(p => p.days).map(extra).join('')}</ul>`;
@@ -340,30 +375,31 @@
       const [yy, mm] = parseKey(r.key), d = daysIn(yy, mm);
       return { ...r, _lab: MON[mm - 1], _full: monLabel(r.key), _hl: r.key === key, _dim: ['tt', 'fb', 'ig', 'yt'].some(q => r[q + '_days'] && r[q + '_days'] < d * 0.9) };
     });
-    if (series.length) h += sek('Views ikut platform', '12 bulan terakhir') + petunjuk + tChart(series, siriPlat, { aria: 'Views bulanan ikut platform' });
+    if (series.length) h += `<section class="kotak lepas">${sek('Views ikut platform', '12 bulan terakhir')}${petunjuk}${tChart(series, siriPlat, { aria: 'Views bulanan ikut platform' })}</section>`;
 
     if (c) {
       // ---- 4. Content terbaik ----
-      h += sek('Content terbaik', 'Top 5 views TikTok per post') + `<ul class="rata">${c.top.map((p, i) => {
+      h += sek('Content terbaik', 'Top 5 views TikTok per post') + `<ul class="rata kotak">${c.top.map((p, i) => {
         const ttl = `${p.kategori}${p.sub ? ', ' + p.sub : ''}`, meta = [p.date ? `${p.date.d}/${p.date.m}` : '', p.type, CFG.outletNames[p.outlet] || p.outlet].filter(Boolean);
-        const [, ik, wr] = T_IKON.find(([r]) => r.test(p.kategori)) || [0, 'video', 'kelabu'];
-        const isi = `<span class="no">${i + 1}</span>${kad(wr, ik, p.kategori || 'Post')}<span class="butir"><b class="h3">${esc(ttl)}</b><span class="meta">${meta.map(esc).join(', ')}</span></span><span class="hujung"><b>${i === 0 ? fullN(p.views) : fmt(p.views)}</b><span>${KD.tierOf(p.views)}</span></span>`;
-        return `<li>${p.url ? `<a class="baris" href="${esc(p.url)}" target="_blank" rel="noopener">${isi}</a>` : `<div class="baris">${isi}</div>`}</li>`;
+        const [, ik, wr] = T_IKON.find(([r]) => r.test(p.kategori)) || [0, 'video', 'others'];
+        const video = p.date && COVER[`${p.date.y}-${pad(p.date.m)}-${pad(p.date.d)}|${p.outlet}`], pautan = p.url || (video ? `https://www.tiktok.com/@kliki.my/video/${video[0]}` : '');
+        const isi = `<span class="no">${i + 1}</span>${kad(wr, ik, p.kategori || 'Post', video && video[1] ? video[0] : '')}<span class="butir"><b class="h3">${esc(ttl)}</b><span class="meta">${meta.map(esc).join(', ')}</span></span><span class="hujung"><b>${i === 0 ? fullN(p.views) : fmt(p.views)}</b><span>${KD.tierOf(p.views)}</span></span>`;
+        return `<li>${pautan ? `<a class="baris" href="${esc(pautan)}" target="_blank" rel="noopener">${isi}</a>` : `<div class="baris">${isi}</div>`}</li>`;
       }).join('')}</ul>`;
 
       // ---- 5. Type, funnel, kategori, bucket ----
       const kongsi = (tajuk, g, order) => {
         const keys = Object.keys(g).sort((a, b) => (order ? order.indexOf(a) - order.indexOf(b) : g[b].views - g[a].views));
         const tv = keys.reduce((a, k) => a + g[k].views, 0), maxAvg = Math.max(...keys.map(k => g[k].views / g[k].posts), 1);
-        return `<section>${sek(tajuk)}<ul class="rapat">${keys.map(k => {
+        return `<section class="kotak">${sek(tajuk)}<ul class="rapat">${keys.map(k => {
           const p = tv ? 100 * g[k].views / tv : 0, av = g[k].views / g[k].posts;
           return `<li>${metrik({ label: esc(k), kecil: `${g[k].posts} post`, nilai: fmt(g[k].views), lebar: p, lvl: 'ink', nota: `${Math.round(p)}% views, purata <b>${fmt(av)}</b>/post`, mom: av === maxAvg && keys.length > 1 ? '<span class="kata good">Purata tertinggi</span>' : '' })}</li>`;
         }).join('')}</ul></section>`;
       };
-      h += `<div class="pasang">${c.hasType ? kongsi('Content type', c.byType) : `<section>${sek('Content type')}${kosong('Lajur TYPE tiada dalam tab bulan ini.')}</section>`}`;
-      h += c.hasFunnel ? kongsi('Funnel', c.byFunnel, ['TOFU', 'MOFU', 'BOFU']) : `<section>${sek('Funnel')}<p class="nota">Tab per-post belum ada lajur TOFU/MOFU/BOFU. Tambah satu lajur dengan nilai TOFU, MOFU atau BOFU untuk setiap post dan bahagian ini akan keluar sendiri.</p></section>`;
+      h += `<div class="pasang">${c.hasType ? kongsi('Content type', c.byType) : `<section class="kotak">${sek('Content type')}${kosong('Lajur TYPE tiada dalam tab bulan ini.')}</section>`}`;
+      h += c.hasFunnel ? kongsi('Funnel', c.byFunnel, ['TOFU', 'MOFU', 'BOFU']) : `<section class="kotak">${sek('Funnel')}<p class="nota">Tab per-post belum ada lajur TOFU/MOFU/BOFU. Tambah satu lajur dengan nilai TOFU, MOFU atau BOFU untuk setiap post dan bahagian ini akan keluar sendiri.</p></section>`;
       h += kongsi('Kategori', c.kategori);
-      h += `<section>${sek('Views ikut bucket', 'Bebas, tak dijumlahkan')}<ul class="rapat">${Object.entries(c.bucketStats).map(([k, b]) => {
+      h += `<section class="kotak">${sek('Views ikut bucket', 'Bebas, tak dijumlahkan')}<ul class="rapat">${Object.entries(c.bucketStats).map(([k, b]) => {
         const st = KD.status(b.views, b.target, cPace);
         return `<li>${metrik({ label: esc(k), kecil: `${b.posts} post`, nilai: fmt(b.views), target: fmt(b.target), lebar: 100 * b.views / b.target, lvl: st.level, kata: statusWord(st, cPace < 1) })}</li>`;
       }).join('')}</ul></section></div>`;
@@ -387,13 +423,13 @@
     };
     const top = f.stages[0].value, end = f.stages[f.stages.length - 1].value, every = top && end ? Math.round(top / end) : null;
     let h = sek('Dari content ke kedai', every ? `<b>1 : ${every.toLocaleString('en-MY')}</b>, 1 walk-in setiap ${every.toLocaleString('en-MY')} view` : '');
-    h += `<ol class="corong">${f.stages.map((s, i) => {
+    h += `<div class="kotak"><ol class="corong">${f.stages.map((s, i) => {
       const isW = f.weakest && f.weakest.id === s.id, isS = f.strongest && f.strongest.id === s.id, rt = i ? kadar(s) : null;
       const sub = s.id === 'walkin' ? `Klik lokasi: ${fmt((f.extra || {}).location)}` : s.sub, a = (100 - W[i]) / 2, b = (100 - (W[i + 1] || W[i] - 6)) / 2;
       const tp = i && s.rate != null ? `${s.note}: ${fmtPct(s.rate)}${s.avg3 != null ? ', purata 3 bln ' + fmtPct(s.avg3) : ''}` : `${s.label}: ${fullN(s.value)}`;
-      return `<li>${jubin(ICO[s.id])}<div class="butir"><h3>${esc(s.label)}</h3><p class="meta">${esc(sub)}</p>${rt ? `<p class="nota"><b>${rt[0]}</b> ${esc(rt[1])}</p>` : ''}${rt && (isW || isS) ? `<p class="kata ${isW ? 'bad' : 'good'}">${isW ? '▼ bawah' : '▲ atas'} purata 3 bln</p>` : ''}</div>
+      return `<li>${s.id === 'uniqueClicks' ? logo('linktree') : s.id === 'wa' ? logo('whatsapp') : jubin(ICO[s.id])}<div class="butir"><h3>${esc(s.label)}</h3><p class="meta">${esc(sub)}</p>${rt ? `<p class="nota"><b>${rt[0]}</b> ${esc(rt[1])}</p>` : ''}${rt && (isW || isS) ? `<p class="kata ${isW ? 'bad' : 'good'}">${isW ? '▼ bawah' : '▲ atas'} purata 3 bln</p>` : ''}</div>
         <div class="seg${s.outlet ? ' staf' : ''}" style="clip-path:polygon(${a}% 0,${100 - a}% 0,${100 - b}% 100%,${b}% 100%)" data-tip="${esc(tp)}">${fullN(s.value)}</div></li>`;
-    }).join('')}</ol><ul class="petunjuk"><li class="s-data">Data platform & Linktree</li><li class="s-staf">Direkod staff outlet</li></ul>`;
+    }).join('')}</ol><ul class="petunjuk"><li class="s-data">Data platform & Linktree</li><li class="s-staf">Direkod staff outlet</li></ul></div>`;
     const hq = KD.leadCategories(state.ds, y, m).hq;
     if (hq.total != null) {
       // Bulan dengan data Murpati: ikut kategori. Bulan lama: Online Postage / Buyback.
@@ -444,8 +480,8 @@
   async function viewOutlet(key) {
     const { live, cards } = outletScores(key), { c } = await monthContent(key);
     const [y, m] = parseKey(key), lc = KD.leadCategories(state.ds, y, m), nama = x => esc(CFG.outletNames[x] || x);
-    let h = kepala(key, '', `<div class="panel p4" role="group" aria-label="Skor outlet, tekan untuk buka butiran">${cards.map(cd => `<button type="button" data-outlet="${cd.x}"><b>${cd.hit}<small>/${cd.total}</small></b><span class="titik ${cd.lvl}">${nama(cd.x)}</span><small>${cd.miss.length} merah</small></button>`).join('')}</div>`);
-    h += `<p class="bawahpanel">KPI ${live ? 'on track' : 'capai'} setiap outlet</p>`;
+    let h = kepala(key, '', '');
+    h += sek('Skor outlet', `KPI ${live ? 'on track' : 'capai'} setiap outlet, tekan untuk butiran`) + `<div class="empat">${cards.map((cd, i) => `<button type="button" class="kotak sk" data-outlet="${cd.x}"><small class="rk">#${i + 1}</small>${gelung(cd.total ? cd.hit / cd.total : 0, cd.lvl, null, `${cd.hit}<small>/${cd.total}</small>`)}<span class="nm">${nama(cd.x)}</span><span class="meta">${cd.miss.length ? `${cd.miss.length} KPI merah` : 'Tiada KPI merah'}</span></button>`).join('')}</div>`;
     h += outletPace(key);
 
     // ---- KPI setiap outlet ----
@@ -462,7 +498,7 @@
       return `<li>${metrik({ label: LBL[k], kecil: `<span class="kata ${w}">${statusWord(v.st, live)}</span>`, nilai: v.a == null ? '—' : isC ? fmtPct(v.a, 0) : fullN(v.a), target: isC ? v.tg + '%' : fmt(v.tg), lebar: v.a == null ? 0 : 100 * v.a / v.tg, lvl: w, extra: k === 'leads' ? pecahan(x, 'lead') : k === 'walkin' ? pecahan(x, 'walkin') : '' })}</li>`;
     };
     const wide = innerWidth >= LEBAR;
-    h += sek('KPI setiap outlet', 'Susun ikut skor') + `<div class="pasang rapatatas">${cards.map((cd, i) => `<details class="lipat" id="o-${cd.x}"${wide || i === cards.length - 1 ? ' open' : ''}>
+    h += sek('KPI setiap outlet', 'Susun ikut skor') + `<div class="pasang rapatatas">${cards.map((cd, i) => `<details class="lipat kotak" id="o-${cd.x}"${wide || i === cards.length - 1 ? ' open' : ''}>
       <summary class="baris"><span class="no">${i + 1}</span><span class="butir"><b class="h3">${nama(cd.x)}</b><span class="meta">${cd.miss.length ? `${cd.miss.length} KPI merah: ${esc(cd.miss.join(', '))}` : 'Tiada KPI merah'}</span></span><span class="hujung"><b>${cd.hit}<small>/${cd.total}</small></b></span>${svg('panah', 'panah')}</summary>
       ${GROUPS.map(([g, ks]) => { const r = ks.map(k => brs(cd.x, k, cd.vals)).join(''); return r ? `<h3 class="kump">${g}</h3><ul class="rapat">${r}</ul>` : ''; }).join('')}</details>`).join('')}</div>`;
 
@@ -470,7 +506,7 @@
     if (c) {
       const order = ['KUL', 'AOR', 'SP', 'PDG', 'HQ', 'REPOST'], rank = x => order.indexOf(x) < 0 ? 99 : order.indexOf(x);
       const keys = Object.keys(c.outlets).sort((a, b) => rank(a) - rank(b)), maxV = Math.max(...keys.map(x => c.outlets[x].views || 0), 1);
-      h += sek('Content ikut outlet') + `<ul class="rata lajur">${keys.map(x => {
+      h += sek('Content ikut outlet') + `<ul class="rata lajur kotak">${keys.map(x => {
         const v = c.outlets[x], gold = (v.tiers.Gold || 0) + (v.tiers.Diamond || 0);
         return `<li class="biasa">${metrik({ label: nama(x), nilai: fmt(v.views), target: '', lebar: 100 * (v.views || 0) / maxV, lvl: 'ink', nota: `${v.posts} post, purata <b>${fmt(v.views / v.posts)}</b>, Gold ke atas <b>${gold}</b>${v.tiers.Diamond ? `, Diamond <b>${v.tiers.Diamond}</b>` : ''}` })}</li>`;
       }).join('')}</ul>`;
@@ -486,8 +522,8 @@
     if (OP.noTarget || !OP.lastDay) return h + kosong(OP.noTarget ? 'Target belum ditetapkan, status surplus / deficit tak dapat dikira.' : 'Belum ada data lead / walk-in bulan ini.');
     const pm = r => (r.diff >= 0 ? '+' : '−') + fmt(Math.abs(r.diff));
     const kotak = r => r.na ? '<td class="na">N/A</td>' : `<td><span><b>${fmt(r.actual ?? 0)}</b> / ${fmt(r.expected)}</span> <em class="kata ${r.status.level}">${r.diff == null ? '—' : pm(r)}</em></td>`;
-    const kata = (lab, r) => `<span>${lab} <em class="kata ${r.status.level}">${r.diff == null ? '—' : `${r.diff >= 0 ? 'Surplus' : 'Deficit'} ${pm(r)}`}</em></span>`;
-    return h + `<div class="pasang rapatatas">${OP.outlets.map(o => `<section class="kedai"><div class="m1"><h3>${esc(CFG.outletNames[o.x] || o.x)}</h3><span class="meta">${o.pace < 1 ? `Hari operasi ${o.done}/${o.total}` : `${o.total} hari operasi`}</span></div>
+    const kata = (lab, r) => `<span class="kata pil ${r.status.level}">${lab} ${r.diff == null ? '—' : `${r.diff >= 0 ? 'Surplus' : 'Deficit'} ${pm(r)}`}</span>`;
+    return h + `<div class="pasang rapatatas">${OP.outlets.map(o => `<section class="kedai kotak"><div class="m1"><h3>${esc(CFG.outletNames[o.x] || o.x)}</h3><span class="meta">${o.pace < 1 ? `Hari operasi ${o.done}/${o.total}` : `${o.total} hari operasi`}</span></div>
       <p class="ringkas">${kata('Lead', o.lead.total)}${kata('Walk-in', o.walkin.total)}</p>
       <table><thead><tr><th><span class="sr">Kategori</span></th><th>Lead</th><th>Walk-in</th></tr></thead><tbody>${['phone', 'repair', 'cc', 'total'].map(c => `<tr${c === 'total' ? ' class="tot"' : ''}><th>${c === 'total' ? 'Jumlah' : CAT_NAME[c]}</th>${kotak(o.lead[c])}${kotak(o.walkin[c])}</tr>`).join('')}</tbody></table>
       <p class="nota">Target sebulan: lead ${fmt(o.lead.total.target)}, walk-in ${fmt(o.walkin.total.target)}</p></section>`).join('')}</div>`;
@@ -511,20 +547,26 @@
     const mom = (a, b) => a == null || b == null || !b ? null : 100 * (a - b) / Math.abs(b);
     const best = k => rows.filter(r => r[k] != null).reduce((a, b) => (b[k] > (a ? a[k] : -Infinity) ? b : a), null);
     const avg = k => { const v = rows.map(r => r[k]).filter(x => x != null && !rows.find(q => q[k] === x)._dim); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-    const petak = (lab, k) => sel(cur[k] == null ? '—' : fmt(cur[k]), lab, ubah(mom(cur[k], prev && prev[k])) || '—');
-    let h = kepala(key, `12 bulan hingga ${monLabel(key)}`, panelKosong(4, petak('Views', 'allV') + petak('TikTok', 'tt_views') + petak('Lead', 'lead_all') + petak('Walk-in', 'walk_all')));
-    h += `<p class="bawahpanel">Berbanding ${prev ? prev._full : 'bulan lepas'}. Lead dan walk-in ikut target.</p>`;
+    // Garis kecil 12 bulan dalam kad
+    const garis = k => {
+      const v = rows.map(r => r[k]), ada = v.filter(x => x != null); if (ada.length < 2) return '';
+      const a = Math.min(...ada), b = Math.max(...ada), q = v.map((x, i) => x == null ? null : `${(3 + 114 * i / (v.length - 1)).toFixed(1)} ${(b === a ? 16 : 28 - 24 * (x - a) / (b - a)).toFixed(1)}`).filter(Boolean);
+      return `<svg class="garis" viewBox="0 0 120 32" aria-hidden="true"><path d="M${q.join('L')}"/><circle cx="${q[q.length - 1].split(' ')[0]}" cy="${q[q.length - 1].split(' ')[1]}" r="2.6"/></svg>`;
+    };
+    const petak = (lab, k) => `<div class="kotak tk"><div class="gk1"><h3 class="ml">${lab}</h3>${ubah(mom(cur[k], prev && prev[k]))}</div><b>${cur[k] == null ? '—' : fmt(cur[k])}</b>${garis(k)}</div>`;
+    let h = kepala(key, `12 bulan hingga ${monLabel(key)}`, '');
+    h += sek('Bulan ini', `Berbanding ${prev ? prev._full : 'bulan lepas'}. Lead dan walk-in ikut target`) + `<div class="empat">${petak('Views', 'allV')}${petak('Views TikTok', 'tt_views')}${petak('Lead', 'lead_all')}${petak('Walk-in', 'walk_all')}</div>`;
     const carta = (tajuk, k, siri, opt = {}) => {
       const b = best(k), a = avg(k);
-      return `<section>${sek(tajuk, `${b ? `Terbaik ${b._lab}, <b>${fmt(b[k])}</b>` : ''}${a != null ? `${b ? '. ' : ''}Purata <b>${fmt(a)}</b>` : ''}`)}${opt.atas || ''}${tChart(rows, siri || [{ k, n: tajuk }], { w: chartW(!opt.penuh), target: opt.target, aria: tajuk + ' bulanan' })}</section>`;
+      return `<section class="kotak${opt.penuh ? ' lepas' : ''}${opt.logo ? ` pl-${opt.logo}` : ''}">${sek((opt.logo ? logo(opt.logo, 'kecil') : '') + tajuk, `${b ? `Terbaik ${b._lab}, <b>${fmt(b[k])}</b>` : ''}${a != null ? `${b ? '. ' : ''}Purata <b>${fmt(a)}</b>` : ''}`)}${opt.atas || ''}${tChart(rows, siri || [{ k, n: tajuk }], { w: chartW(!opt.penuh), target: opt.target, aria: tajuk + ' bulanan' })}</section>`;
     };
     h += carta(`View content ${CFG.extraInTotal ? 'semua 6 platform' : 'TikTok + IG + FB + YT'}`, 'allV', siriPlat, { penuh: true, atas: petunjuk });
-    h += `<div class="pasang">${carta('Lead (4 outlet + HQ)', 'lead_all', null, { target: tgLead })}${carta('Walk-in (4 outlet)', 'walk_all', null, { target: tgWalk })}${carta('Views TikTok', 'tt_views', null, { target: T.tiktokViews })}${carta('Net followers TikTok', 'tt_netGrowth')}`;
-    if (rows.some(r => r.th_views != null || r.tg_views != null)) h += carta('Views Threads', 'th_views') + carta('Net followers Threads', 'th_netFollowers') + carta('Views Telegram', 'tg_views') + carta('Net growth Telegram', 'tg_netGrowth');
+    h += `<div class="pasang">${carta('Lead (4 outlet + HQ)', 'lead_all', null, { target: tgLead })}${carta('Walk-in (4 outlet)', 'walk_all', null, { target: tgWalk })}${carta('Views TikTok', 'tt_views', null, { target: T.tiktokViews, logo: 'tiktok' })}${carta('Net followers TikTok', 'tt_netGrowth', null, { logo: 'tiktok' })}`;
+    if (rows.some(r => r.th_views != null || r.tg_views != null)) h += carta('Views Threads', 'th_views', null, { logo: 'threads' }) + carta('Net followers Threads', 'th_netFollowers', null, { logo: 'threads' }) + carta('Views Telegram', 'tg_views', null, { logo: 'telegram' }) + carta('Net growth Telegram', 'tg_netGrowth', null, { logo: 'telegram' });
     h += `</div>`;
     const cell = (k, i) => `<td><b>${fmt(rows[i][k])}</b>${k === 'tt_netGrowth' ? '' : ubah(mom(rows[i][k], i > 0 ? rows[i - 1][k] : null))}</td>`;
     const LAJUR = [['View content', 'allV'], ['TikTok', 'tt_views'], ['Net fol.', 'tt_netGrowth'], ['FB', 'fb_views'], ['IG', 'ig_views'], ['YT', 'yt_views'], ['Threads', 'th_views'], ['Telegram', 'tg_views'], ['Lead', 'lead_all'], ['Walk-in', 'walk_all']];
-    h += sek('Jadual bulanan') + `<div class="gulung" tabindex="0" role="region" aria-label="Jadual bulanan"><table class="bulanan"><thead><tr><th>Bulan</th>${LAJUR.map(([l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${r._hl ? ' class="on"' : ''}><th>${r._full}${r._dim ? '<small>separa</small>' : ''}</th>${LAJUR.map(([, k]) => cell(k, i)).join('')}</tr>`).reverse().join('')}</tbody></table></div>`;
+    h += sek('Jadual bulanan') + `<div class="gulung kotak" tabindex="0" role="region" aria-label="Jadual bulanan"><table class="bulanan"><thead><tr><th>Bulan</th>${LAJUR.map(([l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${r._hl ? ' class="on"' : ''}><th>${r._full}${r._dim ? '<small>separa</small>' : ''}</th>${LAJUR.map(([, k]) => cell(k, i)).join('')}</tr>`).reverse().join('')}</tbody></table></div>`;
     return h;
   }
 
@@ -539,7 +581,7 @@
     $('#info-body').innerHTML = `<ul>${li}</ul><p>Dimuat ${tarikhJam(new Date(ds.loadedAt))}. Data dibaca terus dari Google Sheet setiap kali app dibuka atau bila tekan muat semula.</p>
       <p>Hijau: capai atau on track. Kuning: 80–99%, atau bawah target tapi naik vs bulan lepas. Merah: bawah target dan tak naik.</p>
       <p>Garis tegak pada lengkok dan palang: kedudukan sepatutnya hari ini. ▲▼: beza vs bulan lepas.</p>
-      <p>Titik di kepala: satu lajur satu hari, menyala bila hari dah lepas. Tingginya hiasan, bukan angka.</p>`;
+      <p>Titik di kepala: lead sebenar setiap hari dalam bulan. Lajur paling tinggi ialah hari lead paling banyak.</p>`;
   }
 
   // ---------- render ----------
@@ -628,6 +670,7 @@
       state.kpi = k.dataset.kpi;
       document.querySelectorAll('[data-kpi]').forEach(x => x.setAttribute('aria-pressed', x === k));
       document.querySelectorAll('[data-lvl]').forEach(x => { x.hidden = state.kpi !== 'semua' && x.dataset.lvl !== state.kpi; });
+      const l = document.querySelector('.lipat.kpi'); if (l) l.open = state.kpi === 'good';
       return;
     }
     // Tekan skor outlet: buka KPI outlet tu dan skrol ke situ

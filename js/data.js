@@ -66,8 +66,16 @@
   }
 
   async function fetchRows(sheetId, opts) {
-    const res = await fetch(gvizUrl(sheetId, opts), { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // Google kadang-kadang sekat sekejap: cuba lagi dua kali sebelum dikira gagal
+    let res;
+    for (let i = 0; ; i++) {
+      let ralat;
+      try { res = await fetch(gvizUrl(sheetId, opts), { cache: 'no-store' }); if (res.ok) break; ralat = new Error(`HTTP ${res.status}`); } catch (e) { ralat = e; }
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (i === 2 || offline || (res && !res.ok && res.status < 500 && res.status !== 429)) throw ralat;
+      res = null;
+      await new Promise(z => setTimeout(z, (i ? 2000 : 800) + Math.random() * 600));
+    }
     const t = await res.text();
     if (/^\s*</.test(t)) throw new Error('Sheet tak boleh dibaca (bukan CSV). Semak share "Anyone with the link".');
     return parseCSV(t);

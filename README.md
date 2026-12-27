@@ -66,9 +66,11 @@ Buka URL GitHub Pages di phone:
 
 ```
 index.html            shell app
-styles.css            gaya (Inter; tema hijau petrol #0D4244 dengan corak titik naik, milik app ini sahaja; cerah dan gelap ikut phone)
-fon/inter.ttf         fon Inter, disimpan sekali supaya app sama rupa bila offline
+styles.css            gaya (Inter; tema hijau petrol #0D4244 dengan corak titik lead harian, milik app ini sahaja; cerah dan gelap ikut phone)
+fon/inter.woff2       fon Inter, disimpan sekali supaya app sama rupa bila offline
 js/config.js          ID sheet, gid tab, target
+js/cover.js           id video TikTok setiap post teratas (tarikh|outlet), untuk cover dan pautan dalam Content terbaik
+cover/                gambar cover 180x240. Post tanpa cover guna jubin warna
 js/data.js            fetch CSV + parse + kira KPI
 js/app.js             paparan 4 tab: Overview (termasuk status KPI dan insights), Content (termasuk funnel), Outlet, Trend
 sw.js                 service worker (buka laju, offline guna data terakhir)
