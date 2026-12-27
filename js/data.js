@@ -307,20 +307,23 @@
     }
     return out;
   }
-  // Tab Murpati: [{ iso, date, KUL: {phone, repair, cc, others}, ..., HQ }]. Baris tanpa angka dilangkau.
+  // Tab Murpati: [{ iso, date, KUL: {phone, repair, cc, others}, ..., HQ, HQcats }]. Baris tanpa angka dilangkau.
+  // HQcats = pecahan kategori HQ; null bila lajur itu tiada atau kosong (guna jumlah HQ sahaja).
   function parseMurpatiLead(rows) {
     const M = CFG.murpatiLead;
     const norm = h => String(h || '').trim().replace(/\s+/g, ' ').toLowerCase();
     const head = (rows[0] || []).map(norm);
     const col = name => { const i = head.indexOf(norm(name)); if (i < 0) throw new Error(`Kolum "${name}" tiada dalam tab Murpati`); return i; };
     const plan = Object.entries(M.outlets).map(([o, names]) => [o, names.map(col)]);
-    const hq = col(M.hq);
+    const hq = col(M.hq), hqCats = (M.hqCats || []).map(n => head.indexOf(norm(n)));
     const out = [];
     for (const r of rows.slice(1)) {
       const d = parseDate(r[0]); if (!d) continue;
       const iso = `${ym(d.y, d.m)}-${String(d.d).padStart(2, '0')}`;
       if (iso < M.from) continue;
-      const rec = { iso, date: d, HQ: num(r[hq]) }; let any = rec.HQ != null;
+      const rec = { iso, date: d, HQ: num(r[hq]), HQcats: null }; let any = rec.HQ != null;
+      const hv = hqCats.map(i => (i < 0 ? null : num(r[i])));
+      if (hv.some(v => v != null)) { rec.HQcats = Object.fromEntries(CATS.map((c, i) => [c, hv[i]])); any = true; }
       for (const [o, idx] of plan) {
         const v = {}; CATS.forEach((c, i) => { v[c] = num(r[idx[i]]); if (v[c] != null) any = true; });
         rec[o] = v;
@@ -344,7 +347,7 @@
         if (!rec[o]) rec[o] = { lead: {}, walkin: Object.fromEntries(CATS.map(c => [c, null])) };
         rec[o].lead = { ...m[o] };
       }
-      rec.HQ = { lead: [m.HQ, null] };
+      rec.HQ = m.HQcats ? { lead: [null, null], cats: { ...m.HQcats } } : { lead: [m.HQ, null] };
     }
     detail.sort((a, b) => isoOf(a.date).localeCompare(isoOf(b.date)));
   }
@@ -357,8 +360,12 @@
         const v = r[x] && r[x][kind];
         o[x] = !v || CATS_TGT.every(c => v[c] == null) ? null : CATS_TGT.reduce((a, c) => a + (v[c] || 0), 0);
       }
-      // HQ (Online Postage + Buyback): lead sahaja, masuk Total company (keputusan Hafiz 22 Nov 2026)
-      if (kind === 'lead' && r.HQ && r.HQ.lead.some(v => v != null)) o.HQ = r.HQ.lead.reduce((a, v) => a + (v || 0), 0);
+      // HQ (Online Postage + Buyback): lead sahaja, masuk Total company (keputusan Hafiz 22 Nov 2026).
+      // Mulai 20/12/2026 HQ ada pecahan kategori, jadi Others tak dikira di sini, sama macam outlet.
+      if (kind === 'lead' && r.HQ) {
+        const v = [...r.HQ.lead, ...CATS_TGT.map(c => (r.HQ.cats ? r.HQ.cats[c] : null))];
+        if (v.some(z => z != null)) o.HQ = v.reduce((a, z) => a + (z || 0), 0);
+      }
       return o;
     }).filter(o => KEYS.outlet4.some(x => o[x] != null));
   }
@@ -849,6 +856,17 @@
       // Total company termasuk HQ: Online Postage masuk Phone, Buyback masuk CC (keputusan Hafiz 22 Nov 2026). Outlet tak berubah.
       if (res.hq.online != null) res.lead.phone = (res.lead.phone || 0) + res.hq.online;
       if (res.hq.buyback != null) res.lead.cc = (res.lead.cc || 0) + res.hq.buyback;
+      // Mulai 20/12/2026 (tab Murpati) HQ ada pecahan sendiri: setiap kategori masuk kategori yang sama dalam total company.
+      // hq.cats = pecahan HQ sebulan; baki Online Postage / Buyback sebelum 20/12 kekal dalam Phone / CC.
+      if (rows.some(r => r.HQ && r.HQ.cats)) {
+        res.hq.cats = {};
+        for (const c of CATS) {
+          const v = sum(rows, r => (r.HQ && r.HQ.cats && r.HQ.cats[c]) || 0);
+          res.lead[c] = (res.lead[c] || 0) + v;
+          res.hq.cats[c] = v + (c === 'phone' ? res.hq.online || 0 : c === 'cc' ? res.hq.buyback || 0 : 0);
+        }
+        res.hq.total = CATS.reduce((a, c) => a + res.hq.cats[c], 0);
+      }
       for (const x of KEYS.outlet4) {
         res.outlets[x] = { lead: {}, walkin: {} };
         for (const kind of ['lead', 'walkin']) for (const c of CATS) res.outlets[x][kind][c] = rows.some(r => r[x] && r[x][kind][c] != null) ? sum(rows, r => r[x] && r[x][kind][c]) : null;

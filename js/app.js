@@ -246,10 +246,11 @@
       <p class="cf-note">Klik WhatsApp tak sama dengan mesej dihantar, dan lead outlet datang dari semua source. Ratio ni sebagai petunjuk je, bukan conversion sebenar.</p>`;
     const hqL = KD.leadCategories(state.ds, y, m).hq;
     if (hqL.total != null) {
-      h += `<div class="cf-hq"><div class="cf-hq-h"><b>Lead WA HQ</b><span>Online Postage (masuk Phone) + Buyback (masuk CC), sudah dalam Total lead</span></div>
-        <div class="cf-hq-t"><span>Online Postage</span><b>${fmt(hqL.online)}</b></div>
-        <div class="cf-hq-t"><span>Buyback</span><b>${fmt(hqL.buyback)}</b></div>
-        <div class="cf-hq-t tot"><span>Total lead HQ</span><b>${fmt(hqL.total)}</b></div></div>`;
+      // Bulan dengan data Murpati: ikut kategori. Bulan lama: Online Postage / Buyback.
+      const hc = hqL.cats, tiles = hc ? [['Phone', hc.phone], ['Repair', hc.repair], ['CC', hc.cc], ['Others', hc.others]] : [['Online Postage', hqL.online], ['Buyback', hqL.buyback]];
+      h += `<div class="cf-hq${hc ? ' cats' : ''}"><div class="cf-hq-h"><b>Lead WA HQ</b><span>${hc ? 'CRM 1 + Online Postage + Buyback, sudah dalam Total lead' : 'Online Postage (masuk Phone) + Buyback (masuk CC), sudah dalam Total lead'}</span></div>
+        ${tiles.map(([n, v]) => `<div class="cf-hq-t"><span>${n}</span><b>${fmt(v)}</b></div>`).join('')}
+        <div class="cf-hq-t tot"><span>${hc ? 'Total HQ' : 'Total lead HQ'}</span><b>${fmt(hqL.total)}</b></div></div>`;
     }
     h += `</div>`;
     const act = f.weakest && ACT[f.weakest.id] ? `<div class="card action"><b>Cadangan fokus</b><p>${ACT[f.weakest.id]}</p></div>` : '';
