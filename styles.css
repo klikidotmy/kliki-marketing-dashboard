@@ -149,7 +149,7 @@ h3,.h3{display:block;font-size:15.5px;font-weight:600;line-height:1.3;overflow-w
 .gelung .off{stroke:var(--lembut)}.gelung .good{stroke:var(--b-good)}.gelung .warn{stroke:var(--b-warn)}.gelung .bad{stroke:var(--b-bad)}.gelung .na{stroke:var(--b-na)}.gelung .jarum{stroke:var(--teks);stroke-width:3.5}
 /* Jarak dalam kad */
 .utama.kotak{padding:20px 8px 18px}.kotak.kedai,.kotak.gerak2{padding-block:14px}.kotak+.pasang{margin-top:12px}
-.utama>.dua .m2{flex-direction:column;align-items:center}
+.utama .dua .m2{flex-direction:column;align-items:center}
 /* Kad berwarna: lead dan walk-in ikut kategori */
 .kat{border-radius:18px;overflow:hidden;background:var(--latar);border:1px solid var(--garis)}
 .kat>header{display:flex;align-items:center;gap:10px;padding:14px 16px 0;color:#fff;background:var(--k1)}.kat>header h3{font-size:17px;font-weight:700}

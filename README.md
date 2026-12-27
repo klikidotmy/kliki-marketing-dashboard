@@ -70,7 +70,7 @@ styles.css            gaya (Inter; tema hijau petrol #0D4244 dengan corak titik 
 fon/inter.woff2       fon Inter, disimpan sekali supaya app sama rupa bila offline
 js/config.js          ID sheet, gid tab, target
 js/cover.js           id video TikTok setiap post teratas (tarikh|outlet), untuk cover dan pautan dalam Content terbaik
-cover/                gambar cover 180x240. Post tanpa cover guna jubin warna
+cover/                gambar cover 180x240. Post tanpa cover guna jubin warna. Cover baru dipasang oleh tugas berjadual cover-dashboard-marketing (setiap 2 hari)
 js/data.js            fetch CSV + parse + kira KPI
 js/app.js             paparan 4 tab: Overview (termasuk status KPI dan insights), Content (termasuk funnel), Outlet, Trend
 sw.js                 service worker (buka laju, offline guna data terakhir)
