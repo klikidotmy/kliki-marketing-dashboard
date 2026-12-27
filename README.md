@@ -46,8 +46,8 @@ Semua formula KPI ada dalam `js/data.js`. `js/app.js` hanya paparan.
 
 - **Overview: Company Marketing** (halaman utama): content output (Total / POV Customer / Strategic), Total Views, Total Engagement, Follower Growth merentas TikTok, Facebook, Instagram, YouTube, WhatsApp Clicks & Leads, status KPI dan highlights. Tiada jadual outlet.
 - **Content Performance**: output vs target, prestasi platform, trend views bulanan, top content, prestasi ikut TYPE / kategori / bucket, funnel TOFU-MOFU-BOFU (muncul automatik bila tab per-post ada lajur bernilai TOFU/MOFU/BOFU).
-- **Marketing Analysis**: KPI capai / gagal / tiada data, perubahan vs bulan lepas, insights.
-- **Funnel** ("Dari content ke kedai"): View content & Profile visit (TikTok + IG + FB) → Buka Linktree (unique) → Klik WhatsApp 4 outlet → Lead → Walk-in, dengan ratio setiap peringkat dan kotak Channel HQ (WA Online Postage, WA Buyback). Lebar bar tetap mengecil untuk visual, bukan ikut skala.
+- **Status KPI** (dalam Overview): KPI capai / dikejar / jauh / tiada data, boleh ditapis; perubahan vs bulan lepas, insights.
+- **Funnel** ("Dari content ke kedai", dalam Content): View content & Profile visit (TikTok + IG + FB) → Buka Linktree (unique) → Klik WhatsApp 4 outlet → Lead → Walk-in, dengan ratio setiap peringkat dan kotak Channel HQ (WA Online Postage, WA Buyback). Lebar bar tetap mengecil untuk visual, bukan ikut skala.
 - **Outlet, Trend**: drill-down.
 
 YouTube (tab `Youtube`, mula 24/10/2025): View, Watch Time (hrs), Impressions, CTR (%), New / Lost / Net Subscribers, diisi dari export YouTube Studio → Advanced mode, breakdown **Date**. Views YouTube masuk jumlah View content; CTR bulanan = purata berpemberat ikut impressions; YouTube tiada reach & engagement dalam export jadi tak masuk jumlah engagement; follower baru YouTube = subscriber baru.
@@ -66,10 +66,11 @@ Buka URL GitHub Pages di phone:
 
 ```
 index.html            shell app
-styles.css            gaya (Inter, biru KLIKI #1565FF / #0A2E8A, light/dark, sidebar navy)
+styles.css            gaya (Inter; tema hijau petrol #0D4244 dengan corak titik naik, milik app ini sahaja; cerah dan gelap ikut phone)
+fon/inter.ttf         fon Inter, disimpan sekali supaya app sama rupa bila offline
 js/config.js          ID sheet, gid tab, target
 js/data.js            fetch CSV + parse + kira KPI
-js/app.js             paparan 6 tab: Overview, Content, Analisis (mesyuarat bulanan) + Funnel, Outlet, Trend (drill-down)
+js/app.js             paparan 4 tab: Overview (termasuk status KPI dan insights), Content (termasuk funnel), Outlet, Trend
 sw.js                 service worker (buka laju, offline guna data terakhir)
 manifest.webmanifest  maklumat app untuk "Add to Home Screen"
 ```
