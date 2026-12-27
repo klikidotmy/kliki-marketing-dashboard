@@ -288,12 +288,13 @@
     const [y, m] = parseKey(key), { c, pc, cPace, live } = await monthContent(key);
     const prevLbl = monShort(...KD.prevYM(y, m)), sc = KD.scorecard(state.ds, y, m, c, pc, cPace), dim = daysIn(y, m);
     const n = sc.list.length, nH = sc.hit.length, nM = sc.miss.length, nN = sc.na.length;
-    // Belum capai dipecah: merah (jauh) dulu, kuning (80–99% / naik) kemudian
-    const missW = sc.miss.filter(k => k.status.level === 'warn'), missB = sc.miss.filter(k => k.status.level !== 'warn');
+    // Yang berjaya dulu, kemudian kuning (80–99% / naik), merah (jauh) akhir sekali; dalam setiap kumpulan % tertinggi di atas
+    const susun = l => [...l].sort((a, b) => (b.floor ? -1 : b.status.pct ?? -1) - (a.floor ? -1 : a.status.pct ?? -1));
+    const hit = susun(sc.hit), missW = susun(sc.miss.filter(k => k.status.level === 'warn')), missB = susun(sc.miss.filter(k => k.status.level !== 'warn'));
     let h = sek('Status KPI', `<b>${nH} / ${n}</b> KPI ${live ? 'on track' : 'capai target'}, ${n ? Math.round(100 * nH / n) : 0}%${nM ? `. ${nM} perlu tindakan` : ''}`);
     const tapis = (id, kira, lab, titik) => `<button type="button" data-kpi="${id}" aria-pressed="${state.kpi === id}"${kira ? '' : ' disabled'}><b>${kira}</b><span${titik ? ` class="titik ${titik}"` : ''}>${lab}</span></button>`;
     if (state.kpi !== 'semua' && !{ good: nH, warn: missW.length, bad: missB.length, na: nN }[state.kpi]) state.kpi = 'semua';
-    h += `<div class="panel p5" role="group" aria-label="Tapis KPI">${tapis('semua', n, 'Semua')}${tapis('bad', missB.length, live ? 'Jauh' : 'Gagal', 'bad')}${tapis('warn', missW.length, 'Dikejar', 'warn')}${tapis('good', nH, live ? 'On track' : 'Capai', 'good')}${tapis('na', nN, 'Tiada data', 'na')}</div>`;
+    h += `<div class="panel p5" role="group" aria-label="Tapis KPI">${tapis('semua', n, 'Semua')}${tapis('good', nH, live ? 'On track' : 'Capai', 'good')}${tapis('warn', missW.length, 'Dikejar', 'warn')}${tapis('bad', missB.length, live ? 'Jauh' : 'Gagal', 'bad')}${tapis('na', nN, 'Tiada data', 'na')}</div>`;
 
     const baris = k => {
       const st = k.status, pct = k.floor ? null : st.pct, tg = k.floor ? `≥ ${fmt(k.target)}` : fmtVal(k.target, k.unit);
@@ -311,10 +312,9 @@
         <div class="m2"><span class="mn">${nota}</span>${mom}</div></li>`;
     };
     const blok = (id, tajuk, list) => list.length ? `<section data-lvl="${id}"${state.kpi === 'semua' || state.kpi === id ? '' : ' hidden'}>${sek(tajuk, '', list.length)}<ul class="grid2">${list.map(baris).join('')}</ul></section>` : '';
-    h += blok('bad', live ? 'KPI jauh ketinggalan' : 'KPI gagal capai', missB);
+    h += blok('good', live ? 'KPI on track' : 'KPI capai target', hit);
     h += blok('warn', live ? 'KPI perlu dikejar' : 'KPI hampir capai / naik', missW);
-    // Yang dah on track dilipat; terbuka bila penapis On track ditekan
-    if (nH) h += `<section data-lvl="good"${state.kpi === 'semua' || state.kpi === 'good' ? '' : ' hidden'}><details class="lipat kotak kpi"${state.kpi === 'good' ? ' open' : ''}><summary class="sek"><h2>${live ? 'KPI on track' : 'KPI capai target'} <span>${nH}</span></h2>${svg('panah', 'panah')}</summary><ul class="grid2">${sc.hit.map(baris).join('')}</ul></details></section>`;
+    h += blok('bad', live ? 'KPI jauh ketinggalan' : 'KPI gagal capai', missB);
     if (nN) {
       const byG = {};
       for (const k of sc.na) (byG[k.group] = byG[k.group] || []).push(k.label);
@@ -682,7 +682,6 @@
       state.kpi = k.dataset.kpi;
       document.querySelectorAll('[data-kpi]').forEach(x => x.setAttribute('aria-pressed', x === k));
       document.querySelectorAll('[data-lvl]').forEach(x => { x.hidden = state.kpi !== 'semua' && x.dataset.lvl !== state.kpi; });
-      const l = document.querySelector('.lipat.kpi'); if (l) l.open = state.kpi === 'good';
       return;
     }
     // Tekan skor outlet: buka KPI outlet tu dan skrol ke situ

@@ -169,7 +169,6 @@ h3,.h3{display:block;font-size:15.5px;font-weight:600;line-height:1.3;overflow-w
 /* Kad KPI */
 .kk{padding:14px 16px 12px}.kk1{display:flex;align-items:center;gap:12px;margin-bottom:10px}.kk1 .meta{margin-top:0}.kk1 .pil{flex:none}
 .kk .mv b{font-size:22px}.pc{font-size:15px}.kk .m2 .mn{text-wrap:pretty}
-.kpi .kk{padding-inline:0;border-width:1px 0 0;border-radius:0}
 /* Empat kad: output content, skor outlet, trend. Kad pertama warna tema */
 .empat>*{padding:14px;min-width:0;text-align:left}
 .empat>:first-child{background:linear-gradient(160deg,#14605F,#082B2D);border-color:transparent;color:#fff}.empat>:first-child :is(.ml,.meta,.nota,.mv,.mv b,small,.nm){color:#fff}.empat>:first-child .naik{color:#8BE8B5}.empat>:first-child .turun{color:#FFCBC6}
@@ -206,7 +205,7 @@ th{font-weight:500;color:var(--teks2);text-align:left}
 summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 .panah{width:20px;height:20px;color:var(--teks2)}[open]>summary .panah{transform:rotate(180deg)}
 .lipat[open]{padding-bottom:12px}
-.lipat.kpi{margin-top:24px}.lipat.kpi>summary{padding:12px 0;display:flex;align-items:center;justify-content:space-between;min-height:44px}
+
 .kump{font-size:13px;color:var(--teks2);margin:8px 0 0}
 .pecah{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--teks2);margin-top:2px}.pecah li{white-space:nowrap}.pecah b{color:var(--teks);font-weight:600}
 
