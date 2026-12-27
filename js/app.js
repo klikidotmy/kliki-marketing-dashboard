@@ -343,7 +343,29 @@
     let h = kepala(key, '', panelKosong(3, sel(fmt(co.views), 'Views', ubah(cc.ch('views'))) + sel(fmt(co.engagement), 'Engagement', ubah(cc.ch('engagement'))) + sel(fmt(co.newFollowers), 'Follower baru', ubah(cc.ch('newFollowers')))));
     h += `<p class="bawahpanel">Jumlah ${co.plats.filter(p => p.views != null).length} platform</p>`;
 
-    // ---- 1. Output vs target ----
+    // ---- 1. Prestasi platform ----
+    const sgn = v => v == null ? '—' : (v > 0 ? '+' : '') + fmt(v), ch = (k, p) => ubah(cc.ch(k, p.id));
+    const plat = (p, kanan, tiga) => `<li class="plat p-${p.id}"><header>${logo(p.id)}<div class="butir"><h3>${esc(p.name)}</h3><span class="meta">${p.days}/${dim} hari data</span></div>${kanan ? `<p><b>${kanan[0]}</b><span>${kanan[1]}</span></p>` : ''}</header>
+        <div class="isi"><p class="mv"><b>${fmt(p.views)}</b> views ${ch('views', p)}</p><dl class="tiga">${tiga.map(([l, v, d]) => `<div><dt>${l}</dt><dd>${v} ${d || ''}</dd></div>`).join('')}</dl></div></li>`;
+    const extra = p => plat(p, [p.followers == null ? '—' : fmt(p.followers), 'followers'], p.id === 'telegram'
+      ? [['Joined', fmt(p.newFollowers)], ['Net growth', sgn(p.netFollowers)], ['Shares + reactions', fmt(p.engagement), ch('engagement', p)]]
+      : [['Follow baru', fmt(p.newFollowers), ch('newFollowers', p)], ['Unfollow', fmt(p.lostFollowers)], ['Net followers', sgn(p.netFollowers)]]);
+    h += sek('Prestasi platform') + `<ul class="grid2">${co.plats.map(p => {
+      if (p.extra) return p.days ? extra(p) : '';
+      const share = co.views && p.views != null ? Math.round(100 * p.views / co.views) : null;
+      return plat(p, share != null ? [`${share}%`, 'daripada views'] : null, p.id === 'youtube'
+        ? [['Watch time', p.watchHours == null ? '—' : fmt(p.watchHours) + ' j', ch('watchHours', p)], ['CTR thumbnail', p.ctr == null ? '—' : p.ctr.toFixed(1) + '%'], ['Subscriber baru', fmt(p.newFollowers)]]
+        : [['Reach', fmt(p.reach)], ['Engagement', fmt(p.engagement), ch('engagement', p)], ['Follower baru', fmt(p.newFollowers)]]);
+    }).join('')}${co.extra.filter(p => p.days).map(extra).join('')}</ul>`;
+
+    // ---- 2. Trend views bulanan ----
+    const series = KD.monthlySeries(state.ds).filter(r => r.key <= key).slice(-12).map(r => {
+      const [yy, mm] = parseKey(r.key), d = daysIn(yy, mm);
+      return { ...r, _lab: MON[mm - 1], _full: monLabel(r.key), _hl: r.key === key, _dim: ['tt', 'fb', 'ig', 'yt'].some(q => r[q + '_days'] && r[q + '_days'] < d * 0.9) };
+    });
+    if (series.length) h += `<section class="kotak lepas">${sek('Views ikut platform', '12 bulan terakhir')}${petunjuk}${tChart(series, siriPlat, { aria: 'Views bulanan ikut platform' })}</section>`;
+
+    // ---- 3. Output vs target ----
     h += sek('Output ikut target');
     if (!c) h += kosong(res.error ? `Tak dapat baca tab per-post untuk ${monLabel(key)}: ${esc(res.error)}` : `Belum ada post direkod untuk ${monLabel(key)}.`);
     else {
@@ -366,28 +388,6 @@
         h += `<div class="pasang">${mix('Jenis strategic', c.typeCount, T.strategicType)}${mix('Subjek strategic', c.subjCount, T.strategicSubject)}</div>`;
       }
     }
-
-    // ---- 2. Prestasi platform ----
-    const sgn = v => v == null ? '—' : (v > 0 ? '+' : '') + fmt(v), ch = (k, p) => ubah(cc.ch(k, p.id));
-    const plat = (p, kanan, tiga) => `<li class="plat p-${p.id}"><header>${logo(p.id)}<div class="butir"><h3>${esc(p.name)}</h3><span class="meta">${p.days}/${dim} hari data</span></div>${kanan ? `<p><b>${kanan[0]}</b><span>${kanan[1]}</span></p>` : ''}</header>
-        <div class="isi"><p class="mv"><b>${fmt(p.views)}</b> views ${ch('views', p)}</p><dl class="tiga">${tiga.map(([l, v, d]) => `<div><dt>${l}</dt><dd>${v} ${d || ''}</dd></div>`).join('')}</dl></div></li>`;
-    const extra = p => plat(p, [p.followers == null ? '—' : fmt(p.followers), 'followers'], p.id === 'telegram'
-      ? [['Joined', fmt(p.newFollowers)], ['Net growth', sgn(p.netFollowers)], ['Shares + reactions', fmt(p.engagement), ch('engagement', p)]]
-      : [['Follow baru', fmt(p.newFollowers), ch('newFollowers', p)], ['Unfollow', fmt(p.lostFollowers)], ['Net followers', sgn(p.netFollowers)]]);
-    h += sek('Prestasi platform') + `<ul class="grid2">${co.plats.map(p => {
-      if (p.extra) return p.days ? extra(p) : '';
-      const share = co.views && p.views != null ? Math.round(100 * p.views / co.views) : null;
-      return plat(p, share != null ? [`${share}%`, 'daripada views'] : null, p.id === 'youtube'
-        ? [['Watch time', p.watchHours == null ? '—' : fmt(p.watchHours) + ' j', ch('watchHours', p)], ['CTR thumbnail', p.ctr == null ? '—' : p.ctr.toFixed(1) + '%'], ['Subscriber baru', fmt(p.newFollowers)]]
-        : [['Reach', fmt(p.reach)], ['Engagement', fmt(p.engagement), ch('engagement', p)], ['Follower baru', fmt(p.newFollowers)]]);
-    }).join('')}${co.extra.filter(p => p.days).map(extra).join('')}</ul>`;
-
-    // ---- 3. Trend views bulanan ----
-    const series = KD.monthlySeries(state.ds).filter(r => r.key <= key).slice(-12).map(r => {
-      const [yy, mm] = parseKey(r.key), d = daysIn(yy, mm);
-      return { ...r, _lab: MON[mm - 1], _full: monLabel(r.key), _hl: r.key === key, _dim: ['tt', 'fb', 'ig', 'yt'].some(q => r[q + '_days'] && r[q + '_days'] < d * 0.9) };
-    });
-    if (series.length) h += `<section class="kotak lepas">${sek('Views ikut platform', '12 bulan terakhir')}${petunjuk}${tChart(series, siriPlat, { aria: 'Views bulanan ikut platform' })}</section>`;
 
     if (c) {
       // ---- 4. Content terbaik ----

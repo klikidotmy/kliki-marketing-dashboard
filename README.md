@@ -45,7 +45,7 @@ Semua formula KPI ada dalam `js/data.js`. `js/app.js` hanya paparan.
 ## Struktur tab (mesyuarat bulanan)
 
 - **Overview: Company Marketing** (halaman utama): content output (Total / POV Customer / Strategic), Total Views, Total Engagement, Follower Growth merentas TikTok, Facebook, Instagram, YouTube, WhatsApp Clicks & Leads, status KPI dan highlights. Tiada jadual outlet.
-- **Content Performance**: output vs target, prestasi platform, trend views bulanan, top content, prestasi ikut TYPE / kategori / bucket, funnel TOFU-MOFU-BOFU (muncul automatik bila tab per-post ada lajur bernilai TOFU/MOFU/BOFU).
+- **Content Performance**: prestasi platform, trend views bulanan, output vs target, top content, prestasi ikut TYPE / kategori / bucket, funnel TOFU-MOFU-BOFU (muncul automatik bila tab per-post ada lajur bernilai TOFU/MOFU/BOFU).
 - **Status KPI** (dalam Overview): KPI capai / dikejar / jauh / tiada data, boleh ditapis; perubahan vs bulan lepas, insights.
 - **Funnel** ("Dari content ke kedai", dalam Content): View content & Profile visit (TikTok + IG + FB) → Buka Linktree (unique) → Klik WhatsApp 4 outlet → Lead → Walk-in, dengan ratio setiap peringkat dan kotak Channel HQ (WA Online Postage, WA Buyback). Lebar bar tetap mengecil untuk visual, bukan ikut skala.
 - **Outlet, Trend**: drill-down.
