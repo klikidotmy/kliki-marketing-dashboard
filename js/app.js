@@ -50,19 +50,13 @@
     cc: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     others: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
     video: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 8.8v6.4l5.2-3.2z"/>',
-    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    wa: '<path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5zM8.5 11h7M8.5 14h4"/>',
-    kedai: '<path d="M4 9.5 5.5 4h13L20 9.5a2.7 2.7 0 0 1-5.3.6 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.5zM5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/>',
-    mata: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-    orang: '<circle cx="12" cy="8" r="3.7"/><path d="M5 20a7 7 0 0 1 14 0"/>',
     panah: '<path d="m7 10 5 5 5-5"/>',
   };
   const svg = (k, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}>${LUKIS[k] || LUKIS.others}</svg>`;
-  // Jubin warna 60x80 dengan ikon dan tajuk pendek; jubin neutral 44x52 dengan ikon sahaja
+  // Jubin warna 60x80 dengan ikon dan tajuk pendek
   // Ada id video: cover sebenar menutup jubin; kalau gambar gagal dibuka, jubin warna kekal nampak
   const COVER = window.KLIKI_COVER || {}, pad = n => String(n).padStart(2, '0');
   const kad = (warna, ikon, teks, video = '') => `<span class="jubin kad k-${warna}" aria-hidden="true">${svg(ikon)}<span>${esc(teks)}</span>${video ? `<img src="cover/${video}.jpg" alt="" width="60" height="80" loading="lazy" onerror="this.remove()">` : ''}</span>`;
-  const jubin = ikon => `<span class="jubin" aria-hidden="true">${svg(ikon)}</span>`;
 
   // ---------- logo platform (Simple Icons, CC0) ----------
   const LOGO = {
@@ -75,6 +69,23 @@
     whatsapp: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z',
     linktree: 'm13.73635 5.85251 4.00467-4.11665 2.3248 2.3808-4.20064 4.00466h5.9085v3.30473h-5.9365l4.22865 4.10766-2.3248 2.3338L12.0005 12.099l-5.74052 5.76852-2.3248-2.3248 4.22864-4.10766h-5.9375V8.12132h5.9085L3.93417 4.11666l2.3248-2.3808 4.00468 4.11665V0h3.4727zm-3.4727 10.30614h3.4727V24h-3.4727z',
   };
+  // Ikon sendiri untuk ukuran tanpa logo platform. r = lapis pudar, g = warna petak, a = warna aksen, s = garis aksen
+  const IKON = {
+    post: '<rect class="r" x="6.5" y="2" width="11" height="6" rx="2"/><rect x="3" y="6" width="18" height="15.5" rx="3.6"/><path class="g" d="M10 10.3v6.9l5.9-3.45z"/>',
+    pov: '<rect x="1.5" y="5.5" width="15" height="13" rx="3.6"/><path class="a" d="m18 10.4 4.5-2.9v9L18 13.6z"/><circle class="g" cx="9" cy="10" r="2"/><path class="g" d="M5 15.8a4 3.4 0 0 1 8 0z"/>',
+    sasar: '<circle class="r" cx="11" cy="13" r="9.3"/><circle cx="11" cy="13" r="5.9"/><circle class="g" cx="11" cy="13" r="2.4"/><path class="s" d="m11 13 7.5-7.5"/><path class="a" d="m16.6 4.3 3-3 .8 2.3 2.3.8-3 3-2.5-.6z"/>',
+    view: '<rect class="r" x="2.5" y="13" width="5" height="8.5" rx="1.6"/><rect class="r" x="9.5" y="9.5" width="5" height="12" rx="1.6"/><rect x="16.5" y="4" width="5" height="17.5" rx="1.6"/><path class="a" d="M3 2.4v6.4l5.5-3.2z"/>',
+    iphone: '<rect x="5.8" y="1.2" width="12.4" height="21.6" rx="3.4"/><rect class="g" x="9.8" y="3.3" width="4.4" height="1.7" rx=".85"/><path class="g" d="M10 8.9v6.6l5.5-3.3z"/><rect class="g" x="9.6" y="19.6" width="4.8" height="1.1" rx=".55"/>',
+    android: '<path d="M2.6 18a9.4 9.4 0 0 1 18.8 0 .9.9 0 0 1-.9.9h-17a.9.9 0 0 1-.9-.9z"/><path class="s p" d="M7.3 10.2 5.2 6.6M16.7 10.2l2.1-3.6"/><circle class="g" cx="8.3" cy="14.4" r="1.25"/><circle class="g" cx="15.7" cy="14.4" r="1.25"/>',
+    baiki: '<path d="M15.6 5.5a4.9 4.9 0 0 0-6.5 6.3L2.9 18a2.3 2.3 0 0 0 0 3.2 2.3 2.3 0 0 0 3.2 0l6.2-6.2a4.9 4.9 0 0 0 6.3-6.5l-3 3-2.6-.4-.4-2.6z"/><path class="a" d="m18.6 14.6 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
+    tukar: '<rect x="2" y="7.5" width="8.8" height="14.5" rx="2.4"/><rect class="r" x="13.2" y="2" width="8.8" height="14.5" rx="2.4"/><path class="s" d="M4.2 3.6h5.4M7.7 1.7l1.9 1.9-1.9 1.9M19.8 20.4h-5.4M16.3 18.5l-1.9 1.9 1.9 1.9"/>',
+    lead: '<path d="M12 2C6.3 2 1.8 5.8 1.8 10.6c0 2.8 1.5 5.2 3.9 6.8l-.8 4.1 4.6-2.4c.8.1 1.6.2 2.5.2 5.7 0 10.2-3.9 10.2-8.7S17.7 2 12 2z"/><circle class="g" cx="12" cy="8" r="2.4"/><path class="g" d="M7.4 14.8a4.6 4 0 0 1 9.2 0z"/>',
+    kedai: '<path class="r" d="M4 11.5h16v8a2.3 2.3 0 0 1-2.3 2.3H6.3A2.3 2.3 0 0 1 4 19.5z"/><path d="M5.2 2.2h13.6a1 1 0 0 1 .9.6l2.5 5.8a3.4 3.4 0 0 1-6.7.9 3.5 3.5 0 0 1-7 0 3.4 3.4 0 0 1-6.7-.9l2.5-5.8a1 1 0 0 1 .9-.6z"/><path d="M9.2 21.8v-4.7a2.8 2.8 0 0 1 5.6 0v4.7z"/>',
+    tukaran: '<path d="M3 2.8h18a1 1 0 0 1 .8 1.7l-7.2 8.3v5.6a1 1 0 0 1-.5.9l-3 1.8a1 1 0 0 1-1.5-.9v-7.4L2.2 4.5A1 1 0 0 1 3 2.8z"/><circle class="a" cx="18.8" cy="17.8" r="3.9"/><path class="s d" d="m17.2 17.9 1.2 1.2 2.1-2.4"/>',
+    mata: '<path d="M1.2 12S5.2 4.4 12 4.4 22.8 12 22.8 12 18.8 19.6 12 19.6 1.2 12 1.2 12z"/><circle class="g" cx="12" cy="12" r="4.5"/><circle class="a" cx="13.6" cy="10.4" r="1.6"/>',
+    orang: '<circle cx="12" cy="7" r="4.8"/><path class="r" d="M2.8 21.8a9.2 8.3 0 0 1 18.4 0z"/>',
+  };
+  const ikon = k => `<span class="logo w w-${k}" aria-hidden="true"><svg viewBox="0 0 24 24">${IKON[k]}</svg></span>`;
   // Petak logo dengan warna rasmi platform; hiasan, nama platform sentiasa ada sebagai teks
   const logo = (k, cls = '') => `<span class="logo l-${k}${cls ? ' ' + cls : ''}" aria-hidden="true"><svg viewBox="0 0 24 24">${k === 'tiktok' ? `<path class="t1" d="${LOGO.tiktok}"/><path class="t2" d="${LOGO.tiktok}"/>` : ''}<path d="${LOGO[k]}"/></svg></span>`;
 
@@ -270,8 +281,9 @@
   const NA_WHY = { 'Linktree & WhatsApp': 'LINKTREE belum diisi untuk bulan ini (dikemas kini sebulan sekali)', 'Leads & Walk-in': 'Tab Leads / Walk-in belum ada data bulan ini', TikTok: 'Tiada data tab Tiktok bulan ini', Content: 'Tab per-post tiada data' };
   // KPI satu platform guna logo platform tu; KPI Content dan kedai kekal ikon neutral
   const KPI_LOGO = { telegram: 'telegram', wa: 'whatsapp', uniqueClicks: 'linktree', ctrProfile: 'linktree', ctrAction: 'linktree' };
-  const ikonKpi = k => (k.group === 'TikTok' ? logo('tiktok') : KPI_LOGO[k.id] ? logo(KPI_LOGO[k.id]) : jubin(G_IKON[k.group]));
-  const G_IKON = { Content: 'video', TikTok: 'tiktok', 'Linktree & WhatsApp': 'link', 'Leads & Walk-in': 'kedai' };
+  const IKON_KPI = { totalContent: 'post', pov: 'pov', strategic: 'sasar', postViews: 'view', leads: 'lead', walkin: 'kedai', conversion: 'tukaran' };
+  const IKON_BUCKET = [[/iphone/i, 'iphone'], [/android/i, 'android'], [/repair/i, 'baiki'], [/trade|buyback|\bcc\b/i, 'tukar']];
+  const ikonKpi = k => (k.group === 'TikTok' ? logo('tiktok') : KPI_LOGO[k.id] ? logo(KPI_LOGO[k.id]) : ikon(IKON_KPI[k.id] || (IKON_BUCKET.find(([r]) => r.test(k.id)) || [0, 'view'])[1]));
   async function statusKpi(key) {
     const [y, m] = parseKey(key), { c, pc, cPace, live } = await monthContent(key);
     const prevLbl = monShort(...KD.prevYM(y, m)), sc = KD.scorecard(state.ds, y, m, c, pc, cPace), dim = daysIn(y, m);
@@ -306,7 +318,7 @@
     if (nN) {
       const byG = {};
       for (const k of sc.na) (byG[k.group] = byG[k.group] || []).push(k.label);
-      h += `<section data-lvl="na"${state.kpi === 'semua' || state.kpi === 'na' ? '' : ' hidden'}>${sek('Tiada data', 'Tak dikira sebagai 0', nN)}<ul class="rata kotak">${Object.entries(byG).map(([g, l]) => `<li class="baris">${g === 'TikTok' ? logo('tiktok') : g.startsWith('Linktree') ? logo('linktree') : jubin(G_IKON[g])}<div class="butir"><h3>${esc(l.join(', '))}</h3><p class="meta">${esc(g)}</p><p class="nota">${esc(NA_WHY[g] || 'Sumber data kosong')}</p></div></li>`).join('')}</ul></section>`;
+      h += `<section data-lvl="na"${state.kpi === 'semua' || state.kpi === 'na' ? '' : ' hidden'}>${sek('Tiada data', 'Tak dikira sebagai 0', nN)}<ul class="rata kotak">${Object.entries(byG).map(([g, l]) => `<li class="baris">${g === 'TikTok' ? logo('tiktok') : g.startsWith('Linktree') ? logo('linktree') : ikon(g === 'Content' ? 'post' : 'lead')}<div class="butir"><h3>${esc(l.join(', '))}</h3><p class="meta">${esc(g)}</p><p class="nota">${esc(NA_WHY[g] || 'Sumber data kosong')}</p></div></li>`).join('')}</ul></section>`;
     }
     if (!c) h += amaran(`KPI content tidak dinilai kerana tab per-post ${monLabel(key)} tiada data.`);
 
@@ -413,7 +425,7 @@
     if (!f.stages.some(s => s.value > 0)) return sek('Dari content ke kedai') + kosong(`Belum ada data aliran pelanggan untuk ${monLabel(key)}.`);
     // Lebar segmen tetap mengecil (visual), bukan ikut skala
     const W = [100, 80, 64, 52, 42, 34, 28];
-    const ICO = { allViews: 'mata', allVisits: 'orang', uniqueClicks: 'link', wa: 'wa', leads: 'wa', walkin: 'kedai' };
+    const ICO = { allViews: 'mata', allVisits: 'orang', leads: 'lead', walkin: 'kedai' };
     const kadar = s => {
       const r = s.rate; if (r == null) return null;
       if (s.id === 'wa') return null; // klik WA tak unik: nisbah vs unique view mengelirukan
@@ -427,7 +439,7 @@
       const isW = f.weakest && f.weakest.id === s.id, isS = f.strongest && f.strongest.id === s.id, rt = i ? kadar(s) : null;
       const sub = s.id === 'walkin' ? `Klik lokasi: ${fmt((f.extra || {}).location)}` : s.sub, a = (100 - W[i]) / 2, b = (100 - (W[i + 1] || W[i] - 6)) / 2;
       const tp = i && s.rate != null ? `${s.note}: ${fmtPct(s.rate)}${s.avg3 != null ? ', purata 3 bln ' + fmtPct(s.avg3) : ''}` : `${s.label}: ${fullN(s.value)}`;
-      return `<li>${s.id === 'uniqueClicks' ? logo('linktree') : s.id === 'wa' ? logo('whatsapp') : jubin(ICO[s.id])}<div class="butir"><h3>${esc(s.label)}</h3><p class="meta">${esc(sub)}</p>${rt ? `<p class="nota"><b>${rt[0]}</b> ${esc(rt[1])}</p>` : ''}${rt && (isW || isS) ? `<p class="kata ${isW ? 'bad' : 'good'}">${isW ? '▼ bawah' : '▲ atas'} purata 3 bln</p>` : ''}</div>
+      return `<li>${s.id === 'uniqueClicks' ? logo('linktree') : s.id === 'wa' ? logo('whatsapp') : ikon(ICO[s.id])}<div class="butir"><h3>${esc(s.label)}</h3><p class="meta">${esc(sub)}</p>${rt ? `<p class="nota"><b>${rt[0]}</b> ${esc(rt[1])}</p>` : ''}${rt && (isW || isS) ? `<p class="kata ${isW ? 'bad' : 'good'}">${isW ? '▼ bawah' : '▲ atas'} purata 3 bln</p>` : ''}</div>
         <div class="seg${s.outlet ? ' staf' : ''}" style="clip-path:polygon(${a}% 0,${100 - a}% 0,${100 - b}% 100%,${b}% 100%)" data-tip="${esc(tp)}">${fullN(s.value)}</div></li>`;
     }).join('')}</ol><ul class="petunjuk"><li class="s-data">Data platform & Linktree</li><li class="s-staf">Direkod staff outlet</li></ul></div>`;
     const hq = KD.leadCategories(state.ds, y, m).hq;

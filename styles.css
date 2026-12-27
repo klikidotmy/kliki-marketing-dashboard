@@ -106,9 +106,15 @@ h3,.h3{display:block;font-size:15.5px;font-weight:600;line-height:1.3;overflow-w
 .l-youtube{background:#fff;color:#F00;--tepi:#E5E7EA}.l-youtube svg{width:31px;height:31px}
 .l-whatsapp{background:#25D366}.l-linktree{background:#43E55E;color:#000}
 .logo.kecil{display:inline-grid;width:24px;height:24px;border-radius:6.5px;vertical-align:-5px;margin-right:8px}.kecil svg{width:15px;height:15px}:is(.l-facebook,.l-telegram).kecil svg{width:24px;height:24px}.l-youtube.kecil svg{width:18px;height:18px}
+/* ikon sendiri: setiap ukuran ada warna tetap; Phone, Repair dan CC ikut warna kad kategori */
+.w{--a:#FFE27A;background:linear-gradient(150deg,var(--g1),var(--g) 55%,var(--g2))}.w svg{width:27px;height:27px}.w .r{opacity:.5}.w .g{fill:var(--g)}.w .a{fill:var(--a)}
+.w .s{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.w .p{stroke:#fff}.w .d{stroke:var(--g2);stroke-width:1.7}
+.w-post{--g1:#A78BFF;--g:#7450F0;--g2:#4C2AC4}.w-pov{--g1:#FF9F5A;--g:#F0682A;--g2:#C23F0E}.w-sasar{--g1:#FF7DB2;--g:#E23A83;--g2:#A8165A}.w-view,.w-mata{--g1:#4FC3F0;--g:#1590CC;--g2:#0A5F97}
+.w-iphone{--g1:#8F95FF;--g:#5C5CE0;--g2:#3532A0}.w-android{--g1:#8BD65C;--g:#4BA52E;--g2:#2A7418}.w-baiki{--g1:#35C9BC;--g:#12918C;--g2:#0A5C5C}.w-tukar{--g1:#E07BC3;--g:#B23A92;--g2:#741D5E}
+.w-lead{--g1:#FF8F86;--g:#EB4F5B;--g2:#B3263F}.w-kedai{--g1:#FFC24A;--g:#F09A12;--g2:#C46A00}.w-tukaran{--g1:#2B8C8A;--g:#11605F;--g2:#0A3A3B;--a:#CDEB6A}.w-orang{--g1:#CF8BFF;--g:#9B4AE0;--g2:#6722A8}
 .pl-tiktok{--pl:var(--s-tiktok)}.pl-threads{--pl:var(--s-threads)}.pl-telegram{--pl:var(--s-telegram)}
 @media (prefers-color-scheme:dark){.l-tiktok,.l-threads{--tepi:#3A3F48}.l-youtube{--tepi:transparent}}
-.jubin{flex:none;width:44px;height:52px;border-radius:10px;background:var(--lembut);display:grid;place-items:center}.jubin svg{width:21px;height:21px;stroke-width:1.6}
+.jubin{flex:none;border-radius:10px}.jubin svg{stroke-width:1.6}
 .kad{width:60px;height:80px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px 2px 7px 6px;overflow:hidden;color:#fff;background:linear-gradient(160deg,var(--k1),var(--k2))}
 .kad svg{width:19px;height:19px}.kad span{max-width:100%;font-size:10px;font-weight:700;line-height:1.15;overflow-wrap:break-word}
 .k-phone{--k1:#5C58C8;--k2:#2A2874}.k-repair{--k1:#107A78;--k2:#093F41}.k-cc{--k1:#9A3B7A;--k2:#4E153D}.k-others{--k1:#566072;--k2:#262C38}
@@ -161,7 +167,7 @@ h3,.h3{display:block;font-size:15.5px;font-weight:600;line-height:1.3;overflow-w
 .kat .pil{margin-top:5px}
 .kat>ul{padding:8px 16px 10px}.kat li{display:flex;align-items:baseline;gap:10px;padding:4px 0;font-size:13px}.kat li>b{width:52px;font-weight:600;flex:none}.kat li .mn{color:var(--teks2)}.kat li .ubah{margin-left:auto}
 /* Kad KPI */
-.kk{padding:14px 16px 12px}.kk1{display:flex;align-items:center;gap:12px;margin-bottom:10px}.kk1 .jubin{height:44px;border-radius:11px}.kk1 .meta{margin-top:0}.kk1 .pil{flex:none}
+.kk{padding:14px 16px 12px}.kk1{display:flex;align-items:center;gap:12px;margin-bottom:10px}.kk1 .meta{margin-top:0}.kk1 .pil{flex:none}
 .kk .mv b{font-size:22px}.pc{font-size:15px}.kk .m2 .mn{text-wrap:pretty}
 .kpi .kk{padding-inline:0;border-width:1px 0 0;border-radius:0}
 /* Empat kad: output content, skor outlet, trend. Kad pertama warna tema */
@@ -230,7 +236,7 @@ dialog::backdrop{background:rgba(7,8,10,.6)}
 #info-body p{font-size:13px;color:var(--teks2);margin-top:12px;text-wrap:pretty}
 noscript{display:block;padding:80px 16px;text-align:center}
 
-@media (max-width:379px){.empat>*{padding:12px}.gk2{gap:8px}.gk2 .gelung{width:56px;height:56px}.gk2 .gelung b{font-size:12.5px}.gk2 .mv b{font-size:17px}.kat .gelung{width:88px;height:88px}.panel span{font-size:11px}.p5{padding:4px 2px;grid-template-columns:repeat(5,minmax(44px,auto))}.p5>*{padding-inline:0}.tiga dt{font-size:12px;letter-spacing:-.01em}.p5 .titik::before{display:none}.baris{gap:11px}.dua>*{padding:0 4px}.kedai td em{display:block;min-width:0}.besar span{font-size:13px}.corong li{gap:9px;grid-template-columns:36px minmax(0,1fr) minmax(0,40%)}.corong .jubin{width:36px;height:44px}.tiga{column-gap:8px}.seg{font-size:13px}}
+@media (max-width:379px){.corong .logo{width:36px;height:36px;border-radius:9px}.empat>*{padding:12px}.gk2{gap:8px}.gk2 .gelung{width:56px;height:56px}.gk2 .gelung b{font-size:12.5px}.gk2 .mv b{font-size:17px}.kat .gelung{width:88px;height:88px}.panel span{font-size:11px}.p5{padding:4px 2px;grid-template-columns:repeat(5,minmax(44px,auto))}.p5>*{padding-inline:0}.tiga dt{font-size:12px;letter-spacing:-.01em}.p5 .titik::before{display:none}.baris{gap:11px}.dua>*{padding:0 4px}.kedai td em{display:block;min-width:0}.besar span{font-size:13px}.corong li{gap:9px;grid-template-columns:36px minmax(0,1fr) minmax(0,40%)}.corong .jubin{width:36px;height:44px}.tiga{column-gap:8px}.seg{font-size:13px}}
 @media (min-width:600px){.p5{grid-template-columns:repeat(5,1fr)}dialog{margin:auto;border-radius:22px;padding-bottom:20px}.corong li{grid-template-columns:44px minmax(0,1fr) minmax(0,56%)}.panel>*{min-height:66px}}
 @media (min-width:900px){
   .kepala{padding-top:16px}.kepala,main{padding-inline:24px}
