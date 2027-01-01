@@ -604,6 +604,7 @@
     document.title = `${TITLES[state.tab]} – KLIKI Marketing`;
     if (!state.ds) return;
     const key = state.month, view = $('#view');
+    CFG.setTahun(parseKey(key)[0]);
     view.className = 'v-' + state.tab;
     let html;
     try {

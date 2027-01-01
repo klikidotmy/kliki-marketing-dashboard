@@ -92,6 +92,9 @@
     },
 
     outlets: ['KUL', 'AOR', 'SP', 'PDG'],
+    // Mulai 2027 Kelang Lama ialah outlet sendiri (outlet Lunas akan dibuka semula, perlu kunci dan target sendiri nanti).
+    // Kod dalaman kekal KUL. Nama ikut tahun bulan yang dipapar: setTahun() dipanggil setiap kali render.
+    setTahun(y) { this.outletNames.KUL = y >= 2027 ? 'Kelang Lama' : 'Kulim / Kelang Lama'; },
     outletNames: { KUL: 'Kulim / Kelang Lama', AOR: 'Alor Setar', SP: 'Sg. Petani', PDG: 'Pendang', HQ: 'HQ', REPOST: 'Repost' },
 
     // Target rasmi bulanan (dimuktamadkan 5 Okt 2026)
@@ -120,7 +123,7 @@
       conversion: 40,
 
       // ===== Target lead & walk-in =====
-      // Sumber: "WhatsApp Leads and Walk-in Required", Marketing reference Okt–Dis 2026 (PDF).
+      // Sumber: "WhatsApp Leads and Walk-in Required", Marketing reference Okt–Dis 2026 dan Jan–Dis 2027 (PDF).
       // Kategori: phone / repair / cc. "cc" = CCTI Received dalam PDF. Pendang tiada repair.
       // Setiap bulan: [phone, repair, cc, total] ikut PDF. Angka company (seksyen 2 PDF) & total outlet
       // diambil terus dari PDF (bukan dijumlahkan semula) supaya sama dengan angka yang boss pegang.
@@ -150,6 +153,91 @@
             SP:  { lead: [488, 309, 93, 890], walkin: [146, 170, 35, 352] },
             KUL: { lead: [524, 331, 93, 949], walkin: [157, 182, 35, 375] },
             PDG: { lead: [175, 0, 31, 206],   walkin: [52, 0, 12, 64] },
+          },
+          // 2027: brief Jan–Dis 2027 (PDF "Target Terkini", 1 Jan 2027). KUL = Kelang Lama.
+          '2027-01': {
+            company: { lead: [1882, 384, 1144, 3410], walkin: [550, 339, 307, 1196] },
+            AOR: { lead: [575, 142, 468, 1185], walkin: [134, 95, 119, 348] },
+            SP:  { lead: [517, 132, 324, 974], walkin: [166, 117, 75, 358] },
+            KUL: { lead: [639, 110, 246, 995], walkin: [186, 127, 69, 382] },
+            PDG: { lead: [151, 0, 106, 257], walkin: [64, 0, 44, 108] },
+          },
+          '2027-02': {
+            company: { lead: [1685, 344, 1024, 3053], walkin: [493, 303, 275, 1070] },
+            AOR: { lead: [515, 127, 419, 1061], walkin: [120, 85, 107, 312] },
+            SP:  { lead: [463, 119, 290, 872], walkin: [149, 105, 67, 321] },
+            KUL: { lead: [572, 98, 220, 890], walkin: [167, 113, 62, 342] },
+            PDG: { lead: [135, 0, 95, 230], walkin: [57, 0, 39, 96] },
+          },
+          '2027-03': {
+            company: { lead: [1589, 324, 966, 2879], walkin: [465, 286, 259, 1009] },
+            AOR: { lead: [485, 120, 395, 1000], walkin: [113, 80, 101, 294] },
+            SP:  { lead: [436, 112, 274, 822], walkin: [141, 99, 63, 303] },
+            KUL: { lead: [540, 92, 207, 840], walkin: [157, 107, 58, 322] },
+            PDG: { lead: [127, 0, 90, 217], walkin: [54, 0, 37, 91] },
+          },
+          '2027-04': {
+            company: { lead: [1913, 390, 1162, 3465], walkin: [559, 344, 312, 1215] },
+            AOR: { lead: [584, 145, 475, 1204], walkin: [136, 96, 121, 354] },
+            SP:  { lead: [525, 135, 330, 990], walkin: [169, 119, 76, 364] },
+            KUL: { lead: [650, 111, 250, 1011], walkin: [189, 129, 70, 388] },
+            PDG: { lead: [153, 0, 108, 261], walkin: [65, 0, 45, 109] },
+          },
+          '2027-05': {
+            company: { lead: [1992, 407, 1211, 3610], walkin: [583, 359, 325, 1266] },
+            AOR: { lead: [609, 151, 495, 1254], walkin: [142, 100, 126, 368] },
+            SP:  { lead: [547, 140, 343, 1031], walkin: [176, 124, 79, 379] },
+            KUL: { lead: [677, 116, 260, 1053], walkin: [197, 134, 73, 404] },
+            PDG: { lead: [159, 0, 112, 272], walkin: [67, 0, 47, 114] },
+          },
+          '2027-06': {
+            company: { lead: [1680, 343, 1021, 3044], walkin: [491, 302, 274, 1067] },
+            AOR: { lead: [513, 127, 418, 1058], walkin: [120, 85, 106, 311] },
+            SP:  { lead: [462, 118, 290, 869], walkin: [149, 105, 67, 320] },
+            KUL: { lead: [571, 98, 219, 888], walkin: [166, 113, 61, 341] },
+            PDG: { lead: [134, 0, 95, 229], walkin: [57, 0, 39, 96] },
+          },
+          '2027-07': {
+            company: { lead: [1367, 279, 831, 2477], walkin: [400, 246, 223, 868] },
+            AOR: { lead: [418, 103, 340, 861], walkin: [97, 69, 87, 253] },
+            SP:  { lead: [376, 96, 236, 707], walkin: [121, 85, 54, 260] },
+            KUL: { lead: [464, 80, 178, 722], walkin: [135, 92, 50, 277] },
+            PDG: { lead: [109, 0, 77, 186], walkin: [46, 0, 32, 78] },
+          },
+          '2027-08': {
+            company: { lead: [1610, 329, 978, 2917], walkin: [471, 290, 262, 1023] },
+            AOR: { lead: [492, 122, 400, 1014], walkin: [115, 81, 102, 298] },
+            SP:  { lead: [442, 113, 278, 833], walkin: [142, 100, 64, 307] },
+            KUL: { lead: [547, 94, 210, 851], walkin: [159, 108, 59, 326] },
+            PDG: { lead: [129, 0, 91, 219], walkin: [54, 0, 38, 92] },
+          },
+          '2027-09': {
+            company: { lead: [1565, 319, 951, 2835], walkin: [458, 282, 255, 994] },
+            AOR: { lead: [478, 118, 389, 985], walkin: [112, 79, 99, 289] },
+            SP:  { lead: [430, 110, 270, 810], walkin: [138, 98, 62, 298] },
+            KUL: { lead: [532, 91, 204, 827], walkin: [155, 105, 57, 317] },
+            PDG: { lead: [125, 0, 88, 213], walkin: [53, 0, 37, 89] },
+          },
+          '2027-10': {
+            company: { lead: [1678, 343, 1020, 3041], walkin: [491, 302, 273, 1066] },
+            AOR: { lead: [513, 127, 417, 1057], walkin: [120, 84, 106, 310] },
+            SP:  { lead: [461, 118, 289, 869], walkin: [148, 105, 67, 320] },
+            KUL: { lead: [570, 98, 219, 887], walkin: [166, 113, 61, 340] },
+            PDG: { lead: [134, 0, 95, 229], walkin: [57, 0, 39, 96] },
+          },
+          '2027-11': {
+            company: { lead: [1914, 391, 1163, 3469], walkin: [560, 345, 312, 1216] },
+            AOR: { lead: [585, 145, 476, 1205], walkin: [136, 96, 121, 354] },
+            SP:  { lead: [526, 135, 330, 991], walkin: [169, 119, 76, 365] },
+            KUL: { lead: [650, 111, 250, 1012], walkin: [189, 129, 70, 388] },
+            PDG: { lead: [153, 0, 108, 261], walkin: [65, 0, 45, 109] },
+          },
+          '2027-12': {
+            company: { lead: [2198, 449, 1336, 3983], walkin: [643, 396, 358, 1397] },
+            AOR: { lead: [672, 166, 546, 1384], walkin: [157, 111, 139, 406] },
+            SP:  { lead: [604, 155, 379, 1138], walkin: [194, 137, 87, 419] },
+            KUL: { lead: [747, 128, 287, 1162], walkin: [217, 148, 80, 446] },
+            PDG: { lead: [176, 0, 124, 300], walkin: [74, 0, 51, 126] },
           },
         },
         // Target lama (sebelum Okt 2026), dikekalkan untuk bulan sejarah sahaja.

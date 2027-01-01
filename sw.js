@@ -1,6 +1,6 @@
 // Service worker: simpan app shell untuk buka laju & offline. Data Google Sheet sentiasa dari network.
-const CACHE = 'kliki-mkt-shell-v88';
-const SHELL = ['./', 'index.html', 'styles.css?v=85', 'fon/inter.woff2', 'js/config.js?v=88', 'js/data.js?v=88', 'js/cover.js?v=85', 'js/app.js?v=85', 'manifest.webmanifest?v=85', 'icons/icon-192.png?v=85', 'icons/icon-512.png?v=85'];
+const CACHE = 'kliki-mkt-shell-v89';
+const SHELL = ['./', 'index.html', 'styles.css?v=85', 'fon/inter.woff2', 'js/config.js?v=89', 'js/data.js?v=88', 'js/cover.js?v=85', 'js/app.js?v=89', 'manifest.webmanifest?v=85', 'icons/icon-192.png?v=85', 'icons/icon-512.png?v=85'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('kliki-mkt-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

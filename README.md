@@ -14,18 +14,33 @@ Web app (PWA) untuk pantau prestasi marketing media sosial KLIKI. Data dibaca **
 | Mirror MASTER SHEET SALES OUTLET | masterFRONT (tarikh + blok lead/walk-in sahaja) | Lead & Walk-in company ikut Phone / Repair / Cash Converter |
 
 ### Lead & Walk-in company (Overview, paling atas)
-- Target ikut brief **WhatsApp Leads and Walk-in Required, Okt–Dis 2026** (`targets.leadPlan` dalam `js/config.js`). Target berbeza setiap bulan dan setiap outlet. Kategori Phone / Repair / CC (CC = "CCTI Received" dalam brief). Pendang tiada repair.
+- Target ikut brief **WhatsApp Leads and Walk-in Required, Okt–Dis 2026** dan **Jan–Dis 2027** (`targets.leadPlan` dalam `js/config.js`). Target berbeza setiap bulan dan setiap outlet. Kategori Phone / Repair / CC (CC = "CCTI Received" dalam brief). Pendang tiada repair.
 
   | Company | Okt | Nov | Dis |
   |---|---|---|---|
   | Lead (Phone / Repair / CC) | 2,580 (1,453 / 816 / 311) | 2,270 (1,254 / 705 / 311) | 2,751 (1,562 / 877 / 311) |
   | Walk-in | 1,003 (436 / 449 / 118) | 882 (376 / 387 / 118) | 1,069 (469 / 483 / 118) |
 
+  | 2027 | Lead (Phone / Repair / CC) | Walk-in |
+  |---|---|---|
+  | Jan | 3,410 (1,882 / 384 / 1,144) | 1,196 (550 / 339 / 307) |
+  | Feb | 3,053 (1,685 / 344 / 1,024) | 1,070 (493 / 303 / 275) |
+  | Mac | 2,879 (1,589 / 324 / 966) | 1,009 (465 / 286 / 259) |
+  | Apr | 3,465 (1,913 / 390 / 1,162) | 1,215 (559 / 344 / 312) |
+  | Mei | 3,610 (1,992 / 407 / 1,211) | 1,266 (583 / 359 / 325) |
+  | Jun | 3,044 (1,680 / 343 / 1,021) | 1,067 (491 / 302 / 274) |
+  | Jul | 2,477 (1,367 / 279 / 831) | 868 (400 / 246 / 223) |
+  | Ogo | 2,917 (1,610 / 329 / 978) | 1,023 (471 / 290 / 262) |
+  | Sep | 2,835 (1,565 / 319 / 951) | 994 (458 / 282 / 255) |
+  | Okt | 3,041 (1,678 / 343 / 1,020) | 1,066 (491 / 302 / 273) |
+  | Nov | 3,469 (1,914 / 391 / 1,163) | 1,216 (560 / 345 / 312) |
+  | Dis | 3,983 (2,198 / 449 / 1,336) | 1,397 (643 / 396 / 358) |
+
 - Angka company & total outlet diambil terus dari brief (bukan dijumlahkan semula), jadi jumlah kategori outlet boleh beza 1 akibat pembundaran brief.
 - **Hari operasi:** Alor Setar, Sg Petani, Pendang tutup Rabu; Kulim/Kelang Lama buka setiap hari (`leadPlan.closedWeekdays`). Lead hari tutup dicatat hari bekerja berikutnya.
 - **Status on track** = actual ÷ jangkaan sehingga tarikh data terakhir, dengan jangkaan = jumlah (target outlet × hari operasi dah lepas ÷ hari operasi sebulan).
 - **Harian** = target sehari pada hari biasa (semua outlet buka). **Perlu sehari** = jumlah baki setiap outlet ÷ baki hari operasi outlet itu. Purata kalendar brief (target ÷ hari sebulan) dipapar sebagai rujukan sahaja.
-- Bulan sebelum Okt 2026 guna target lama (`leadPlan.legacy`: Lead 780 / Walk-in 360 per outlet, Pendang 570 / 180). Bulan selepas Dis 2026 tanpa entri dalam `leadPlan.months` = "target belum ditetapkan" (tiada status).
+- Bulan sebelum Okt 2026 guna target lama (`leadPlan.legacy`: Lead 780 / Walk-in 360 per outlet, Pendang 570 / 180). Bulan selepas Dis 2027 tanpa entri dalam `leadPlan.months` = "target belum ditetapkan" (tiada status).
 - Kulim & Kelang Lama dikira satu kedai: kolum `kul` sehingga 19/08/2026, `kll` mulai 20/08/2026.
 - **Lead HQ masuk Total company** (keputusan Hafiz 22 Nov 2026): kolum `hq ONLINE POSTAGE LEAD` masuk Lead Phone, `hq BUYBACK LEAD` masuk Lead CC (company sahaja; halaman outlet tak berubah, HQ tiada walk-in). Mulai 20/12/2026 lead HQ (CRM 1 + Online Postage) datang dari tab `Murpati` lajur `crm1 LEAD PHONE/REPAIR/CC/OTHERS` dan masuk kategori masing-masing; Others tak dikira ke target. Funnel "Dari content ke kedai" dan nisbah lead / klik kekal guna lead 4 outlet supaya sepadan dengan klik WhatsApp outlet.
 - **Jumlah ikut target** = Phone + Repair + CC sahaja (cincin %, status, harian, perlu sehari, scorecard, outlet, trend, funnel). **Semua (incl. others)** = Phone + Repair + CC + Others, dipapar di hero Overview sebagai "Total lead" / "Total walk-in" tanpa target. Others (kolum AF:AM masterFRONT) diisi auto dari Outlet Tracker mulai 23/10/2026 dan tiada target sendiri. Blok OVERALL dalam masterFRONT tidak dibaca (formula Lead Repair tertinggal AOR).
