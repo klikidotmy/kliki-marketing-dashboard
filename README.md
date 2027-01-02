@@ -14,7 +14,7 @@ Web app (PWA) untuk pantau prestasi marketing media sosial KLIKI. Data dibaca **
 | Mirror MASTER SHEET SALES OUTLET | masterFRONT (tarikh + blok lead/walk-in sahaja) | Lead & Walk-in company ikut Phone / Repair / Cash Converter |
 
 ### Lead & Walk-in company (Overview, paling atas)
-- Target ikut brief **WhatsApp Leads and Walk-in Required, Okt–Dis 2026** dan **Jan–Dis 2027** (`targets.leadPlan` dalam `js/config.js`). Target berbeza setiap bulan dan setiap outlet. Kategori Phone / Repair / CC (CC = "CCTI Received" dalam brief). Pendang tiada repair.
+- Target ikut brief **WhatsApp Leads and Walk-in Required, Okt–Dis 2026** dan **Jan–Dis 2027** (brief suku tahun 10A-10D, 2 Jan 2027; `targets.leadPlan` dalam `js/config.js`). Target berbeza setiap bulan dan setiap outlet. Kategori Phone / Repair / CC (CC = "CCTI Received" dalam brief). Pendang tiada repair.
 
   | Company | Okt | Nov | Dis |
   |---|---|---|---|
@@ -23,18 +23,18 @@ Web app (PWA) untuk pantau prestasi marketing media sosial KLIKI. Data dibaca **
 
   | 2027 | Lead (Phone / Repair / CC) | Walk-in |
   |---|---|---|
-  | Jan | 3,410 (1,882 / 384 / 1,144) | 1,196 (550 / 339 / 307) |
-  | Feb | 3,053 (1,685 / 344 / 1,024) | 1,070 (493 / 303 / 275) |
-  | Mac | 2,879 (1,589 / 324 / 966) | 1,009 (465 / 286 / 259) |
-  | Apr | 3,465 (1,913 / 390 / 1,162) | 1,215 (559 / 344 / 312) |
-  | Mei | 3,610 (1,992 / 407 / 1,211) | 1,266 (583 / 359 / 325) |
-  | Jun | 3,044 (1,680 / 343 / 1,021) | 1,067 (491 / 302 / 274) |
-  | Jul | 2,477 (1,367 / 279 / 831) | 868 (400 / 246 / 223) |
-  | Ogo | 2,917 (1,610 / 329 / 978) | 1,023 (471 / 290 / 262) |
-  | Sep | 2,835 (1,565 / 319 / 951) | 994 (458 / 282 / 255) |
-  | Okt | 3,041 (1,678 / 343 / 1,020) | 1,066 (491 / 302 / 273) |
-  | Nov | 3,469 (1,914 / 391 / 1,163) | 1,216 (560 / 345 / 312) |
-  | Dis | 3,983 (2,198 / 449 / 1,336) | 1,397 (643 / 396 / 358) |
+  | Jan | 3,950 (2,195 / 545 / 1,210) | 1,452 (658 / 436 / 357) |
+  | Feb | 3,610 (2,040 / 503 / 1,067) | 1,329 (612 / 403 / 315) |
+  | Mac | 3,461 (1,966 / 499 / 997) | 1,283 (590 / 399 / 294) |
+  | Apr | 4,005 (2,219 / 554 / 1,232) | 1,473 (666 / 443 / 363) |
+  | Mei | 4,153 (2,287 / 577 / 1,289) | 1,528 (686 / 462 / 380) |
+  | Jun | 3,602 (2,036 / 503 / 1,064) | 1,327 (611 / 402 / 314) |
+  | Jul | 3,133 (1,801 / 499 / 834) | 1,185 (540 / 399 / 246) |
+  | Ogo | 3,493 (1,982 / 499 / 1,012) | 1,292 (595 / 399 / 299) |
+  | Sep | 3,425 (1,947 / 499 / 979) | 1,272 (584 / 399 / 289) |
+  | Okt | 3,599 (2,035 / 502 / 1,062) | 1,326 (610 / 402 / 313) |
+  | Nov | 4,009 (2,221 / 555 / 1,233) | 1,474 (666 / 444 / 364) |
+  | Dis | 4,533 (2,460 / 637 / 1,436) | 1,671 (738 / 510 / 424) |
 
 - Angka company & total outlet diambil terus dari brief (bukan dijumlahkan semula), jadi jumlah kategori outlet boleh beza 1 akibat pembundaran brief.
 - **Hari operasi:** Alor Setar, Sg Petani, Pendang tutup Rabu; Kulim/Kelang Lama buka setiap hari (`leadPlan.closedWeekdays`). Lead hari tutup dicatat hari bekerja berikutnya.
